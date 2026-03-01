@@ -1,0 +1,16 @@
+# Python virtual environment
+backend/venv/
+venv/
+ENV/
+env/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Mac OS specific
+.DS_Store
+
+# Logs
+*.log
