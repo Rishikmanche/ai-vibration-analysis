@@ -166,28 +166,6 @@ Real-time full-duplex stream providing annotated JPEG frames and analytical tele
 
 ---
 
-## 🚢 Cloud Deployment (Railway)
-
-VibraSense AI includes pre-configured deployment manifests for Railway:
-- `Procfile`: Configured with `web: uvicorn backend.main:app --host 0.0.0.0 --port $PORT`
-- `nixpacks.toml`: Pre-installs Linux system dependencies (`libgl1`, `ffmpeg`, `libglib2.0-0`) required for headless OpenCV execution.
-
-To deploy on Railway:
-1. Connect your GitHub repository to Railway.
-2. Add `SUPABASE_URL` and `SUPABASE_KEY` under Environment Variables.
-3. Deploy! Railway automatically detects `nixpacks.toml` and starts the application.
-
----
-
-## 🏆 IIT Hackathon Review & Demonstration Checklist
-
-- [x] **Zero-Sensor Setup**: Demonstrates how video streams replace physical hardware sensors.
-- [x] **Real-Time Simulation Mode**: Built-in fallback algorithm provides dynamic structural telemetry even when physical webcam feeds are offline.
-- [x] **Full-Stack Integration**: Complete pipeline from PyTorch YOLOv8 & OpenCV to FastAPI WebSockets and Supabase Cloud DB.
-- [x] **Enterprise Readiness**: Historical CSV data export, multi-contact emergency dispatch, and persistent cloud storage.
-
----
-
 ## 📜 License
 
 Distributed under the MIT License. See `LICENSE` for more information.
