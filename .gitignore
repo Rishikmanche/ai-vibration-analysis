@@ -9,8 +9,18 @@ __pycache__/
 *.py[cod]
 *$py.class
 
+# Environment variables & secrets
+.env
+backend/.env
+*.env
+
 # Mac OS specific
 .DS_Store
+
+# Temp files & videos
+/tmp/
+*.mp4
+*.avi
 
 # Logs
 *.log

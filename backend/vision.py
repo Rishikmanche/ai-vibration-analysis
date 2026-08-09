@@ -2,6 +2,7 @@ import cv2
 import math
 import numpy as np
 import torch
+from pathlib import Path
 from collections import deque
 from functools import partial
 from ultralytics import YOLO
@@ -23,12 +24,15 @@ class VisionPipeline:
     STRUCTURAL_CLASSES = None
 
     def __init__(self, device="mps"):
+        model_path = Path(__file__).resolve().parent / "yolov8n.pt"
+        if not model_path.exists():
+            model_path = "yolov8n.pt"  # Fallback to auto-download standard yolov8n weights
         try:
-            self.model = YOLO("backend/yolov8n.pt")
+            self.model = YOLO(str(model_path))
             self.model.to(device)
             self.device = device
         except Exception:
-            self.model = YOLO("backend/yolov8n.pt")
+            self.model = YOLO(str(model_path))
             self.device = "cpu"
 
         self.stabilizer = FrameStabilizer()
