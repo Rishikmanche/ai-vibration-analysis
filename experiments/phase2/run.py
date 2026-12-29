@@ -251,6 +251,6 @@ def run(split, out):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("split", choices=["dev", "calibration", "final"])
-    parser.add_argument("--out", type=Path, default=Path("results/phase2"))
+    parser.add_argument("--out", type=Path, default=Path("tmp/phase2"))
     args = parser.parse_args()
     run(args.split, args.out)

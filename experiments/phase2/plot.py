@@ -101,7 +101,7 @@ def micro_motion(summary, out):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, default=Path("results/phase2"))
+    parser.add_argument("--out", type=Path, default=Path("tmp/phase2"))
     out = parser.parse_args().out
     data = json.loads((out / "summary.json").read_text())
     compensation(data, out)
