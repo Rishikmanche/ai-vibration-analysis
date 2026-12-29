@@ -8,6 +8,8 @@ A local computer-vision research prototype for measuring periodic in-plane motio
 
 [Research report](docs/REPORT.md) · [Held-out results](results/summary.json) · [Per-clip data](results/trials.csv) · [Evaluation code](experiments/evaluate.py)
 
+**Phase 2 research** compares fixed and reliability-weighted camera compensation on separate synthetic splits. The Phase 1 dashboard and results above are preserved. See the [Phase 2 report](docs/PHASE2_REPORT.md), [manuscript draft](docs/MANUSCRIPT.md), and [smartphone validation protocol](docs/SMARTPHONE_PROTOCOL.md).
+
 ## Results
 
 Across 288 held-out synthetic vibration clips, **camera compensation was the largest improvement**. In the 144 camera-shake clips, raw optical flow met both tolerances on 48 clips and relative Lucas–Kanade on 136.
@@ -106,3 +108,18 @@ The model assumes one dominant oscillation, small image-plane translation and a 
 The original YOLO weights remain available for optional first-frame object proposals. Use a separate environment for `python -m backend.detect video.mp4` with `ultralytics==8.4.265` installed. The detector is independent of the application, calibration and benchmark. It can return an empty list.
 
 The previous tracked environment file was removed from the branch. Historical commits still contain it. Rotate any credentials previously committed there. See the [audit and methodology](docs/REPORT.md) for details.
+
+## Reproduce Phase 2
+
+Use the same Python 3.14 environment and install `requirements-dev.txt`. Run the following from the repository root. Each split generates and decodes clips in temporary storage. The output directory keeps Phase 1 and the checked-in Phase 2 run separate from your reproduction.
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python -m experiments.phase2.run dev --out tmp/phase2
+python -m experiments.phase2.run calibration --out tmp/phase2
+python -m experiments.phase2.run final --out tmp/phase2
+python -m experiments.phase2.plot --out tmp/phase2
+python -m pytest -q
+```
+
+To rerun the final split with the frozen calibration, copy [calibration.json](results/phase2/calibration.json) into the new output directory and run only the last three commands. The [analysis protocol](docs/PHASE2_PROTOCOL.md) defines the splits, tolerances and comparisons. [Final CSV](results/phase2/final.csv), [summary JSON](results/phase2/summary.json) and [runtime CSV](results/phase2/runtime.csv) are included. The experimental backend entry point is `backend.compensation.analyze_compensation`, which takes a video, target ROI, optional static reference ROI and image axis. The Phase 1 web API continues to use its original estimator.
