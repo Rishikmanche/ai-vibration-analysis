@@ -1,0 +1,960 @@
+{
+  "synthetic": true,
+  "resolution": [
+    320,
+    180
+  ],
+  "bin_hz": 0.3333333333333333,
+  "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+  "python": "3.14.6",
+  "opencv": "5.1.0",
+  "numpy": "2.6.0",
+  "pyav": "19.1.0",
+  "scipy": "1.18.1",
+  "opencv_threads": 8,
+  "methods": {
+    "lk_raw": {
+      "clips": 288,
+      "estimates": 273,
+      "successes": 164,
+      "frequency_mae_hz": 1.4764243720275343,
+      "peak_mae_px": 0.6422157269349351,
+      "mean_trace_rmse_px": 0.7563521570434298,
+      "median_processing_fps": 393.6057653237899,
+      "by": {
+        "camera": {
+          "shake": {
+            "clips": 144,
+            "estimates": 144,
+            "successes": 48,
+            "frequency_mae_hz": 2.7939449417396447,
+            "peak_mae_px": 1.2060997055221159,
+            "mean_trace_rmse_px": 1.4064242222300039,
+            "median_processing_fps": 373.43741766550977
+          },
+          "still": {
+            "clips": 144,
+            "estimates": 129,
+            "successes": 116,
+            "frequency_mae_hz": 0.005703736069829712,
+            "peak_mae_px": 0.012763843860872879,
+            "mean_trace_rmse_px": 0.03069031683516091,
+            "median_processing_fps": 450.16514203772874
+          }
+        },
+        "lighting": {
+          "dim": {
+            "clips": 144,
+            "estimates": 133,
+            "successes": 81,
+            "frequency_mae_hz": 1.5155289179864815,
+            "peak_mae_px": 0.6592484788703424,
+            "mean_trace_rmse_px": 0.7787534617198906,
+            "median_processing_fps": 383.56698955781474
+          },
+          "normal": {
+            "clips": 144,
+            "estimates": 140,
+            "successes": 83,
+            "frequency_mae_hz": 1.4392750533665346,
+            "peak_mae_px": 0.626034612596298,
+            "mean_trace_rmse_px": 0.7350709176007921,
+            "median_processing_fps": 395.1922343487819
+          }
+        },
+        "noise_sd": {
+          "0": {
+            "clips": 144,
+            "estimates": 131,
+            "successes": 72,
+            "frequency_mae_hz": 1.5376439458694848,
+            "peak_mae_px": 0.6709055856182164,
+            "mean_trace_rmse_px": 0.7888867460399442,
+            "median_processing_fps": 823.3161193763474
+          },
+          "16": {
+            "clips": 144,
+            "estimates": 142,
+            "successes": 92,
+            "frequency_mae_hz": 1.419947159539538,
+            "peak_mae_px": 0.6157483220933164,
+            "mean_trace_rmse_px": 0.7263378531100256,
+            "median_processing_fps": 368.6821786681261
+          }
+        },
+        "frequency_hz": {
+          "1.35": {
+            "clips": 96,
+            "estimates": 93,
+            "successes": 56,
+            "frequency_mae_hz": 0.29889549626528567,
+            "peak_mae_px": 0.6551891683459027,
+            "mean_trace_rmse_px": 0.7413776669093353,
+            "median_processing_fps": 522.8768766936038
+          },
+          "4.7": {
+            "clips": 96,
+            "estimates": 91,
+            "successes": 55,
+            "frequency_mae_hz": 0.8836856784988524,
+            "peak_mae_px": 0.6313307609058033,
+            "mean_trace_rmse_px": 0.7557151140638543,
+            "median_processing_fps": 389.3378519466171
+          },
+          "11.4": {
+            "clips": 96,
+            "estimates": 89,
+            "successes": 53,
+            "frequency_mae_hz": 3.312934558061233,
+            "peak_mae_px": 0.6397887815128116,
+            "mean_trace_rmse_px": 0.7726510165222187,
+            "median_processing_fps": 458.7392476921819
+          }
+        },
+        "amplitude_px": {
+          "0.08": {
+            "clips": 96,
+            "estimates": 81,
+            "successes": 20,
+            "frequency_mae_hz": 2.485017573061717,
+            "peak_mae_px": 1.1426946664388662,
+            "mean_trace_rmse_px": 0.8443899387899234,
+            "median_processing_fps": 419.8366096300874
+          },
+          "0.4": {
+            "clips": 96,
+            "estimates": 96,
+            "successes": 48,
+            "frequency_mae_hz": 2.0940355442040075,
+            "peak_mae_px": 0.8102468714182868,
+            "mean_trace_rmse_px": 0.7197278550615208,
+            "median_processing_fps": 388.28467546660454
+          },
+          "2.0": {
+            "clips": 96,
+            "estimates": 96,
+            "successes": 96,
+            "frequency_mae_hz": 0.007812686478470028,
+            "peak_mae_px": 0.05190547724514149,
+            "mean_trace_rmse_px": 0.7186945806767349,
+            "median_processing_fps": 515.4671453564436
+          }
+        },
+        "blur_px": {
+          "1": {
+            "clips": 144,
+            "estimates": 140,
+            "successes": 82,
+            "frequency_mae_hz": 1.438468782288937,
+            "peak_mae_px": 0.6269906758213241,
+            "mean_trace_rmse_px": 0.7355300772149174,
+            "median_processing_fps": 395.1922343487819
+          },
+          "7": {
+            "clips": 144,
+            "estimates": 133,
+            "successes": 82,
+            "frequency_mae_hz": 1.5163776243839526,
+            "peak_mae_px": 0.6582420965282099,
+            "mean_trace_rmse_px": 0.7782701358102849,
+            "median_processing_fps": 391.0346534119785
+          }
+        }
+      },
+      "static_controls": 8,
+      "static_detections": 4
+    },
+    "lk_relative": {
+      "clips": 288,
+      "estimates": 263,
+      "successes": 246,
+      "frequency_mae_hz": 0.009763791880844764,
+      "peak_mae_px": 0.009358988311633582,
+      "mean_trace_rmse_px": 0.04871984180073948,
+      "median_processing_fps": 298.52875685758056,
+      "by": {
+        "camera": {
+          "shake": {
+            "clips": 144,
+            "estimates": 138,
+            "successes": 136,
+            "frequency_mae_hz": 0.010979429222576956,
+            "peak_mae_px": 0.006063813606167188,
+            "mean_trace_rmse_px": 0.04938225325506944,
+            "median_processing_fps": 271.3134001925978
+          },
+          "still": {
+            "clips": 144,
+            "estimates": 125,
+            "successes": 110,
+            "frequency_mae_hz": 0.008421728255572424,
+            "peak_mae_px": 0.012996861186468483,
+            "mean_trace_rmse_px": 0.04798853955515921,
+            "median_processing_fps": 303.8714603191694
+          }
+        },
+        "lighting": {
+          "dim": {
+            "clips": 144,
+            "estimates": 123,
+            "successes": 115,
+            "frequency_mae_hz": 0.012078426609549177,
+            "peak_mae_px": 0.011397660082193506,
+            "mean_trace_rmse_px": 0.06574079007903291,
+            "median_processing_fps": 304.06485422624905
+          },
+          "normal": {
+            "clips": 144,
+            "estimates": 140,
+            "successes": 131,
+            "frequency_mae_hz": 0.007730219940625887,
+            "peak_mae_px": 0.007567869541784507,
+            "mean_trace_rmse_px": 0.03376572295623882,
+            "median_processing_fps": 298.52875685758056
+          }
+        },
+        "noise_sd": {
+          "0": {
+            "clips": 144,
+            "estimates": 131,
+            "successes": 119,
+            "frequency_mae_hz": 0.00834159828784797,
+            "peak_mae_px": 0.010094212231088277,
+            "mean_trace_rmse_px": 0.039668934820760025,
+            "median_processing_fps": 524.6548414524652
+          },
+          "16": {
+            "clips": 144,
+            "estimates": 132,
+            "successes": 127,
+            "frequency_mae_hz": 0.011175211279955218,
+            "peak_mae_px": 0.008629334270356575,
+            "mean_trace_rmse_px": 0.057702181303597895,
+            "median_processing_fps": 267.1677146731603
+          }
+        },
+        "frequency_hz": {
+          "1.35": {
+            "clips": 96,
+            "estimates": 89,
+            "successes": 83,
+            "frequency_mae_hz": 0.011860544484562837,
+            "peak_mae_px": 0.01092370747091085,
+            "mean_trace_rmse_px": 0.048919960967796786,
+            "median_processing_fps": 336.4145389836022
+          },
+          "4.7": {
+            "clips": 96,
+            "estimates": 88,
+            "successes": 82,
+            "frequency_mae_hz": 0.007887023372086788,
+            "peak_mae_px": 0.008183298946877046,
+            "mean_trace_rmse_px": 0.04856529923468334,
+            "median_processing_fps": 292.81860392319084
+          },
+          "11.4": {
+            "clips": 96,
+            "estimates": 86,
+            "successes": 81,
+            "frequency_mae_hz": 0.009514311032470267,
+            "peak_mae_px": 0.00894271690376031,
+            "mean_trace_rmse_px": 0.04867087831172601,
+            "median_processing_fps": 303.8714603191694
+          }
+        },
+        "amplitude_px": {
+          "0.08": {
+            "clips": 96,
+            "estimates": 71,
+            "successes": 54,
+            "frequency_mae_hz": 0.023225276040043444,
+            "peak_mae_px": 0.011039702517979765,
+            "mean_trace_rmse_px": 0.03921871367694309,
+            "median_processing_fps": 314.49180350755137
+          },
+          "0.4": {
+            "clips": 96,
+            "estimates": 96,
+            "successes": 96,
+            "frequency_mae_hz": 0.006850919080736348,
+            "peak_mae_px": 0.01007323105006791,
+            "mean_trace_rmse_px": 0.053492515732916544,
+            "median_processing_fps": 291.8529726233904
+          },
+          "2.0": {
+            "clips": 96,
+            "estimates": 96,
+            "successes": 96,
+            "frequency_mae_hz": 0.0027207753548791555,
+            "peak_mae_px": 0.007401717358089058,
+            "mean_trace_rmse_px": 0.050974043876786855,
+            "median_processing_fps": 328.94298747265077
+          }
+        },
+        "blur_px": {
+          "1": {
+            "clips": 144,
+            "estimates": 140,
+            "successes": 128,
+            "frequency_mae_hz": 0.010487239873995203,
+            "peak_mae_px": 0.00909369099314866,
+            "mean_trace_rmse_px": 0.03799087846464057,
+            "median_processing_fps": 314.49180350755137
+          },
+          "7": {
+            "clips": 144,
+            "estimates": 123,
+            "successes": 118,
+            "frequency_mae_hz": 0.00894035514067353,
+            "peak_mae_px": 0.009660952739177399,
+            "mean_trace_rmse_px": 0.06093166998816915,
+            "median_processing_fps": 288.57719206639206
+          }
+        }
+      },
+      "static_controls": 8,
+      "static_detections": 0
+    },
+    "phase_relative": {
+      "clips": 288,
+      "estimates": 211,
+      "successes": 183,
+      "frequency_mae_hz": 0.08580949967650955,
+      "peak_mae_px": 0.04868741659782115,
+      "mean_trace_rmse_px": 0.12695044083293588,
+      "median_processing_fps": 370.54752278503787,
+      "by": {
+        "camera": {
+          "shake": {
+            "clips": 144,
+            "estimates": 103,
+            "successes": 98,
+            "frequency_mae_hz": 0.06283490577849314,
+            "peak_mae_px": 0.03946019492002101,
+            "mean_trace_rmse_px": 0.13961193660699667,
+            "median_processing_fps": 345.4014132451699
+          },
+          "still": {
+            "clips": 144,
+            "estimates": 108,
+            "successes": 85,
+            "frequency_mae_hz": 0.10772045496813634,
+            "peak_mae_px": 0.05748745208683425,
+            "mean_trace_rmse_px": 0.11487512541878532,
+            "median_processing_fps": 425.080333447308
+          }
+        },
+        "lighting": {
+          "dim": {
+            "clips": 144,
+            "estimates": 93,
+            "successes": 85,
+            "frequency_mae_hz": 0.05699947787324179,
+            "peak_mae_px": 0.053128904758806876,
+            "mean_trace_rmse_px": 0.15410129800300967,
+            "median_processing_fps": 348.370958786703
+          },
+          "normal": {
+            "clips": 144,
+            "estimates": 118,
+            "successes": 98,
+            "frequency_mae_hz": 0.10851570330111891,
+            "peak_mae_px": 0.04518692169128154,
+            "mean_trace_rmse_px": 0.1055518839107591,
+            "median_processing_fps": 371.68141007449924
+          }
+        },
+        "noise_sd": {
+          "0": {
+            "clips": 144,
+            "estimates": 116,
+            "successes": 88,
+            "frequency_mae_hz": 0.14725476379488983,
+            "peak_mae_px": 0.05003442119851283,
+            "mean_trace_rmse_px": 0.10537370039114831,
+            "median_processing_fps": 881.6238548943822
+          },
+          "16": {
+            "clips": 144,
+            "estimates": 95,
+            "successes": 95,
+            "frequency_mae_hz": 0.010781598226697872,
+            "peak_mae_px": 0.04704265308539762,
+            "mean_trace_rmse_px": 0.1532967765302765,
+            "median_processing_fps": 338.19438740149354
+          }
+        },
+        "frequency_hz": {
+          "1.35": {
+            "clips": 96,
+            "estimates": 72,
+            "successes": 59,
+            "frequency_mae_hz": 0.04802266425085892,
+            "peak_mae_px": 0.04971440914216973,
+            "mean_trace_rmse_px": 0.1257528488318596,
+            "median_processing_fps": 369.54553626314913
+          },
+          "4.7": {
+            "clips": 96,
+            "estimates": 71,
+            "successes": 61,
+            "frequency_mae_hz": 0.04840784723995836,
+            "peak_mae_px": 0.05051612806448688,
+            "mean_trace_rmse_px": 0.129302755390356,
+            "median_processing_fps": 370.39978665949116
+          },
+          "11.4": {
+            "clips": 96,
+            "estimates": 68,
+            "successes": 63,
+            "frequency_mae_hz": 0.16487081546536222,
+            "peak_mae_px": 0.04569062281360989,
+            "mean_trace_rmse_px": 0.1257623862814751,
+            "median_processing_fps": 424.24578904347686
+          }
+        },
+        "amplitude_px": {
+          "0.08": {
+            "clips": 96,
+            "estimates": 30,
+            "successes": 12,
+            "frequency_mae_hz": 0.5539603150648542,
+            "peak_mae_px": 0.0252983720703834,
+            "mean_trace_rmse_px": 0.062176343165474664,
+            "median_processing_fps": 439.7301461646234
+          },
+          "0.4": {
+            "clips": 96,
+            "estimates": 85,
+            "successes": 75,
+            "frequency_mae_hz": 0.012560820923371368,
+            "peak_mae_px": 0.033430044128456245,
+            "mean_trace_rmse_px": 0.10966373778103525,
+            "median_processing_fps": 370.6794235526105
+          },
+          "2.0": {
+            "clips": 96,
+            "estimates": 96,
+            "successes": 96,
+            "frequency_mae_hz": 0.004367970846992951,
+            "peak_mae_px": 0.0695056248865623,
+            "mean_trace_rmse_px": 0.16249828134788788,
+            "median_processing_fps": 363.6762789145246
+          }
+        },
+        "blur_px": {
+          "1": {
+            "clips": 144,
+            "estimates": 116,
+            "successes": 101,
+            "frequency_mae_hz": 0.009873027640821617,
+            "peak_mae_px": 0.03758059812795405,
+            "mean_trace_rmse_px": 0.08866084330616868,
+            "median_processing_fps": 440.56469056845464
+          },
+          "7": {
+            "clips": 144,
+            "estimates": 95,
+            "successes": 82,
+            "frequency_mae_hz": 0.1785319286885075,
+            "peak_mae_px": 0.062249426518922034,
+            "mean_trace_rmse_px": 0.17370405465509373,
+            "median_processing_fps": 355.87192750706294
+          }
+        }
+      },
+      "static_controls": 8,
+      "static_detections": 1
+    },
+    "adaptive": {
+      "clips": 288,
+      "estimates": 250,
+      "successes": 243,
+      "frequency_mae_hz": 0.00923335186119175,
+      "peak_mae_px": 0.008092125876834548,
+      "mean_trace_rmse_px": 0.049177936615520286,
+      "median_processing_fps": 283.4903519401846,
+      "by": {
+        "camera": {
+          "shake": {
+            "clips": 144,
+            "estimates": 135,
+            "successes": 133,
+            "frequency_mae_hz": 0.01007996010163238,
+            "peak_mae_px": 0.006030266526634852,
+            "mean_trace_rmse_px": 0.04948852748793175,
+            "median_processing_fps": 260.4883409463358
+          },
+          "still": {
+            "clips": 144,
+            "estimates": 115,
+            "successes": 110,
+            "frequency_mae_hz": 0.008239507405022314,
+            "peak_mae_px": 0.010512569461851579,
+            "mean_trace_rmse_px": 0.048813329939211184,
+            "median_processing_fps": 285.06576346194277
+          }
+        },
+        "lighting": {
+          "dim": {
+            "clips": 144,
+            "estimates": 118,
+            "successes": 113,
+            "frequency_mae_hz": 0.011542548248059106,
+            "peak_mae_px": 0.01046385217894959,
+            "mean_trace_rmse_px": 0.06658326430393299,
+            "median_processing_fps": 289.9255871492512
+          },
+          "normal": {
+            "clips": 144,
+            "estimates": 132,
+            "successes": 130,
+            "frequency_mae_hz": 0.007169070242628508,
+            "peak_mae_px": 0.005971946303731704,
+            "mean_trace_rmse_px": 0.03361862853042407,
+            "median_processing_fps": 283.4903519401846
+          }
+        },
+        "noise_sd": {
+          "0": {
+            "clips": 144,
+            "estimates": 118,
+            "successes": 116,
+            "frequency_mae_hz": 0.007061102341897022,
+            "peak_mae_px": 0.007491180894250583,
+            "mean_trace_rmse_px": 0.03964234086275551,
+            "median_processing_fps": 478.67058010466667
+          },
+          "16": {
+            "clips": 144,
+            "estimates": 132,
+            "successes": 127,
+            "frequency_mae_hz": 0.011175211279955218,
+            "peak_mae_px": 0.008629334270356575,
+            "mean_trace_rmse_px": 0.057702181303597895,
+            "median_processing_fps": 255.39917465805368
+          }
+        },
+        "frequency_hz": {
+          "1.35": {
+            "clips": 96,
+            "estimates": 84,
+            "successes": 82,
+            "frequency_mae_hz": 0.011261831347075263,
+            "peak_mae_px": 0.009617725628154805,
+            "mean_trace_rmse_px": 0.04947182744996923,
+            "median_processing_fps": 307.76629073230504
+          },
+          "4.7": {
+            "clips": 96,
+            "estimates": 84,
+            "successes": 82,
+            "frequency_mae_hz": 0.007753552754669649,
+            "peak_mae_px": 0.006629412994828955,
+            "mean_trace_rmse_px": 0.049087207101101205,
+            "median_processing_fps": 281.57385240202706
+          },
+          "11.4": {
+            "clips": 96,
+            "estimates": 82,
+            "successes": 79,
+            "frequency_mae_hz": 0.00867128903355323,
+            "peak_mae_px": 0.008027705181439035,
+            "mean_trace_rmse_px": 0.04896982014134336,
+            "median_processing_fps": 285.06576346194277
+          }
+        },
+        "amplitude_px": {
+          "0.08": {
+            "clips": 96,
+            "estimates": 58,
+            "successes": 51,
+            "frequency_mae_hz": 0.023956125853083605,
+            "peak_mae_px": 0.005955800379751166,
+            "mean_trace_rmse_px": 0.03906369709221629,
+            "median_processing_fps": 301.5800865488552
+          },
+          "0.4": {
+            "clips": 96,
+            "estimates": 96,
+            "successes": 96,
+            "frequency_mae_hz": 0.006850919080736348,
+            "peak_mae_px": 0.01007323105006791,
+            "mean_trace_rmse_px": 0.053492515732916544,
+            "median_processing_fps": 280.8151723811043
+          },
+          "2.0": {
+            "clips": 96,
+            "estimates": 96,
+            "successes": 96,
+            "frequency_mae_hz": 0.0027207753548791555,
+            "peak_mae_px": 0.007401717358089058,
+            "mean_trace_rmse_px": 0.050974043876786855,
+            "median_processing_fps": 302.64901398948587
+          }
+        },
+        "blur_px": {
+          "1": {
+            "clips": 144,
+            "estimates": 131,
+            "successes": 126,
+            "frequency_mae_hz": 0.009950488462233948,
+            "peak_mae_px": 0.007362880922931609,
+            "mean_trace_rmse_px": 0.038014228923399854,
+            "median_processing_fps": 285.06576346194277
+          },
+          "7": {
+            "clips": 144,
+            "estimates": 119,
+            "successes": 117,
+            "frequency_mae_hz": 0.008443898964246136,
+            "peak_mae_px": 0.00889490813701341,
+            "mean_trace_rmse_px": 0.06146739634382093,
+            "median_processing_fps": 275.7779372489789
+          }
+        }
+      },
+      "static_controls": 8,
+      "static_detections": 0
+    },
+    "no_gate": {
+      "clips": 288,
+      "estimates": 266,
+      "successes": 246,
+      "frequency_mae_hz": 0.049484587890102356,
+      "peak_mae_px": 0.009896403906792096,
+      "mean_trace_rmse_px": 0.0487296213219839,
+      "median_processing_fps": null,
+      "by": {
+        "camera": {
+          "shake": {
+            "clips": 144,
+            "estimates": 138,
+            "successes": 136,
+            "frequency_mae_hz": 0.010979429222576956,
+            "peak_mae_px": 0.006063813606167188,
+            "mean_trace_rmse_px": 0.04938225325506944,
+            "median_processing_fps": null
+          },
+          "still": {
+            "clips": 144,
+            "estimates": 128,
+            "successes": 110,
+            "frequency_mae_hz": 0.09099796207852817,
+            "peak_mae_px": 0.01402841532465332,
+            "mean_trace_rmse_px": 0.04802600251912606,
+            "median_processing_fps": null
+          }
+        },
+        "lighting": {
+          "dim": {
+            "clips": 144,
+            "estimates": 124,
+            "successes": 115,
+            "frequency_mae_hz": 0.01209177900712823,
+            "peak_mae_px": 0.01175676896990118,
+            "mean_trace_rmse_px": 0.06558610413920826,
+            "median_processing_fps": null
+          },
+          "normal": {
+            "clips": 144,
+            "estimates": 142,
+            "successes": 131,
+            "frequency_mae_hz": 0.08213746325269947,
+            "peak_mae_px": 0.008271859767175713,
+            "mean_trace_rmse_px": 0.034009875763280926,
+            "median_processing_fps": null
+          }
+        },
+        "noise_sd": {
+          "0": {
+            "clips": 144,
+            "estimates": 134,
+            "successes": 119,
+            "frequency_mae_hz": 0.08722218275979955,
+            "peak_mae_px": 0.011144562056116638,
+            "mean_trace_rmse_px": 0.039890980146065645,
+            "median_processing_fps": null
+          },
+          "16": {
+            "clips": 144,
+            "estimates": 132,
+            "successes": 127,
+            "frequency_mae_hz": 0.011175211279955218,
+            "peak_mae_px": 0.008629334270356575,
+            "mean_trace_rmse_px": 0.057702181303597895,
+            "median_processing_fps": null
+          }
+        },
+        "frequency_hz": {
+          "1.35": {
+            "clips": 96,
+            "estimates": 90,
+            "successes": 83,
+            "frequency_mae_hz": 0.011881362033727161,
+            "peak_mae_px": 0.011423745856322338,
+            "mean_trace_rmse_px": 0.04889373621860767,
+            "median_processing_fps": null
+          },
+          "4.7": {
+            "clips": 96,
+            "estimates": 89,
+            "successes": 82,
+            "frequency_mae_hz": 0.00812820011323121,
+            "peak_mae_px": 0.008759181002839386,
+            "mean_trace_rmse_px": 0.04856774903618006,
+            "median_processing_fps": null
+          },
+          "11.4": {
+            "clips": 96,
+            "estimates": 87,
+            "successes": 81,
+            "frequency_mae_hz": 0.13069158604200234,
+            "peak_mae_px": 0.009479760952700936,
+            "mean_trace_rmse_px": 0.04872544077877015,
+            "median_processing_fps": null
+          }
+        },
+        "amplitude_px": {
+          "0.08": {
+            "clips": 96,
+            "estimates": 74,
+            "successes": 54,
+            "frequency_mae_hz": 0.1654596988236235,
+            "peak_mae_px": 0.01290335664896795,
+            "mean_trace_rmse_px": 0.039639047961029614,
+            "median_processing_fps": null
+          },
+          "0.4": {
+            "clips": 96,
+            "estimates": 96,
+            "successes": 96,
+            "frequency_mae_hz": 0.006850919080736348,
+            "peak_mae_px": 0.01007323105006791,
+            "mean_trace_rmse_px": 0.053492515732916544,
+            "median_processing_fps": null
+          },
+          "2.0": {
+            "clips": 96,
+            "estimates": 96,
+            "successes": 96,
+            "frequency_mae_hz": 0.0027207753548791555,
+            "peak_mae_px": 0.007401717358089058,
+            "mean_trace_rmse_px": 0.050974043876786855,
+            "median_processing_fps": null
+          }
+        },
+        "blur_px": {
+          "1": {
+            "clips": 144,
+            "estimates": 141,
+            "successes": 128,
+            "frequency_mae_hz": 0.010510267420345252,
+            "peak_mae_px": 0.009425843270913174,
+            "mean_trace_rmse_px": 0.03805165048645713,
+            "median_processing_fps": null
+          },
+          "7": {
+            "clips": 144,
+            "estimates": 125,
+            "successes": 118,
+            "frequency_mae_hz": 0.09344762137998837,
+            "peak_mae_px": 0.010427196304063519,
+            "mean_trace_rmse_px": 0.06077437242445811,
+            "median_processing_fps": null
+          }
+        }
+      },
+      "static_controls": 8,
+      "static_detections": 1
+    },
+    "equal_mix": {
+      "clips": 288,
+      "estimates": 266,
+      "successes": 247,
+      "frequency_mae_hz": 0.051492447530608325,
+      "peak_mae_px": 0.023111798183663976,
+      "mean_trace_rmse_px": 0.07153068755988667,
+      "median_processing_fps": null,
+      "by": {
+        "camera": {
+          "shake": {
+            "clips": 144,
+            "estimates": 138,
+            "successes": 137,
+            "frequency_mae_hz": 0.013484258344326639,
+            "peak_mae_px": 0.01758158651117754,
+            "mean_trace_rmse_px": 0.07344657046952208,
+            "median_processing_fps": null
+          },
+          "still": {
+            "clips": 144,
+            "estimates": 128,
+            "successes": 110,
+            "frequency_mae_hz": 0.09247002649706826,
+            "peak_mae_px": 0.02907405764306341,
+            "mean_trace_rmse_px": 0.06946512629793597,
+            "median_processing_fps": null
+          }
+        },
+        "lighting": {
+          "dim": {
+            "clips": 144,
+            "estimates": 124,
+            "successes": 116,
+            "frequency_mae_hz": 0.013875138325757869,
+            "peak_mae_px": 0.025255821309029224,
+            "mean_trace_rmse_px": 0.09033249306530891,
+            "median_processing_fps": null
+          },
+          "normal": {
+            "clips": 144,
+            "estimates": 142,
+            "successes": 131,
+            "frequency_mae_hz": 0.08434136542780167,
+            "peak_mae_px": 0.02123955263757038,
+            "mean_trace_rmse_px": 0.05511220951289824,
+            "median_processing_fps": null
+          }
+        },
+        "noise_sd": {
+          "0": {
+            "clips": 144,
+            "estimates": 134,
+            "successes": 120,
+            "frequency_mae_hz": 0.0898834924154487,
+            "peak_mae_px": 0.025315877294513667,
+            "mean_trace_rmse_px": 0.059059587787605554,
+            "median_processing_fps": null
+          },
+          "16": {
+            "clips": 144,
+            "estimates": 132,
+            "successes": 127,
+            "frequency_mae_hz": 0.012519720147512778,
+            "peak_mae_px": 0.020874323934771108,
+            "mean_trace_rmse_px": 0.08419074338932354,
+            "median_processing_fps": null
+          }
+        },
+        "frequency_hz": {
+          "1.35": {
+            "clips": 96,
+            "estimates": 90,
+            "successes": 83,
+            "frequency_mae_hz": 0.014186193097356588,
+            "peak_mae_px": 0.024328769158416537,
+            "mean_trace_rmse_px": 0.07133376512667644,
+            "median_processing_fps": null
+          },
+          "4.7": {
+            "clips": 96,
+            "estimates": 89,
+            "successes": 83,
+            "frequency_mae_hz": 0.010741454845930252,
+            "peak_mae_px": 0.022771974108711866,
+            "mean_trace_rmse_px": 0.07184228580603404,
+            "median_processing_fps": null
+          },
+          "11.4": {
+            "clips": 96,
+            "estimates": 87,
+            "successes": 81,
+            "frequency_mae_hz": 0.1317729216447348,
+            "peak_mae_px": 0.022200498815192787,
+            "mean_trace_rmse_px": 0.07141563899760855,
+            "median_processing_fps": null
+          }
+        },
+        "amplitude_px": {
+          "0.08": {
+            "clips": 96,
+            "estimates": 74,
+            "successes": 55,
+            "frequency_mae_hz": 0.16870646385880717,
+            "peak_mae_px": 0.012902188212603114,
+            "mean_trace_rmse_px": 0.043640843535950595,
+            "median_processing_fps": null
+          },
+          "0.4": {
+            "clips": 96,
+            "estimates": 96,
+            "successes": 96,
+            "frequency_mae_hz": 0.009301593363784865,
+            "peak_mae_px": 0.017182851110874312,
+            "mean_trace_rmse_px": 0.0726705828053566,
+            "median_processing_fps": null
+          },
+          "2.0": {
+            "clips": 96,
+            "estimates": 96,
+            "successes": 96,
+            "frequency_mae_hz": 0.003330830777778513,
+            "peak_mae_px": 0.036910652942479714,
+            "mean_trace_rmse_px": 0.09188921374953413,
+            "median_processing_fps": null
+          }
+        },
+        "blur_px": {
+          "1": {
+            "clips": 144,
+            "estimates": 141,
+            "successes": 128,
+            "frequency_mae_hz": 0.011522821106224268,
+            "peak_mae_px": 0.018482617089845894,
+            "mean_trace_rmse_px": 0.051066135180964214,
+            "median_processing_fps": null
+          },
+          "7": {
+            "clips": 144,
+            "estimates": 125,
+            "successes": 119,
+            "frequency_mae_hz": 0.09657818613731355,
+            "peak_mae_px": 0.02833351445749077,
+            "mean_trace_rmse_px": 0.09461470264331119,
+            "median_processing_fps": null
+          }
+        }
+      },
+      "static_controls": 8,
+      "static_detections": 1
+    }
+  },
+  "reliability": {
+    "n": 267,
+    "bins": [
+      {
+        "lower": 0.0,
+        "count": 3,
+        "mean_score": 0.0742858370769634,
+        "accuracy": 0.0
+      },
+      {
+        "lower": 0.2,
+        "count": 6,
+        "mean_score": 0.2622464690016784,
+        "accuracy": 0.0
+      },
+      {
+        "lower": 0.4,
+        "count": 8,
+        "mean_score": 0.5535017697472706,
+        "accuracy": 0.375
+      },
+      {
+        "lower": 0.6,
+        "count": 31,
+        "mean_score": 0.6890149858878372,
+        "accuracy": 0.9354838709677419
+      },
+      {
+        "lower": 0.8,
+        "count": 219,
+        "mean_score": 0.9842356653173052,
+        "accuracy": 0.9771689497716894
+      }
+    ],
+    "brier": 0.04126457166217062,
+    "ece": 0.04648875140519111
+  }
+}

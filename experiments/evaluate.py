@@ -199,7 +199,7 @@ def evaluate(path, destination, model):
     summary = summarize(rows)
     destination.mkdir(parents=True, exist_ok=True)
     with (destination / "trials.csv").open("w", newline="") as out:
-        writer = csv.DictWriter(out, fieldnames=rows[0])
+        writer = csv.DictWriter(out, fieldnames=rows[0], lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
     (destination / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")

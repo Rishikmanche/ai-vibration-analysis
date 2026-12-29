@@ -3,6 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import monotonic
 
+import av
 from playwright.sync_api import sync_playwright
 
 URL = "http://127.0.0.1:8000/dashboard"
@@ -47,6 +48,18 @@ def record(page):
     show("Confidence is fitted on synthetic data. Real measurements require independent validation.", 90)
 
 
+def trim(source, destination):
+    """Remove Playwright's trailing frames without recompressing the recording."""
+    with av.open(str(source)) as video, av.open(str(destination), "w") as output:
+        stream = video.streams.video[0]
+        target = output.add_stream_from_template(stream)
+        for packet in video.demux(stream):
+            if packet.pts is None or packet.pts * packet.time_base >= 90:
+                break
+            packet.stream = target
+            output.mux(packet)
+
+
 def main():
     OUTPUT.parent.mkdir(exist_ok=True)
     with TemporaryDirectory() as directory, sync_playwright() as driver:
@@ -57,8 +70,10 @@ def main():
         video = page.video
         record(page)
         context.close()
-        video.save_as(OUTPUT)
+        recording = Path(directory) / "recording.webm"
+        video.save_as(recording)
         browser.close()
+        trim(recording, OUTPUT)
     print(OUTPUT)
 
 
