@@ -1,0 +1,52 @@
+{
+  "steady": {
+    "frequency_hz": 3.65,
+    "amplitude_px": 2.4,
+    "lighting": "normal",
+    "noise_sd": 0,
+    "camera": "still",
+    "seed": 17,
+    "fps": 48,
+    "seconds": 6,
+    "size": 2,
+    "blur_px": 1,
+    "target": {
+      "x": 212,
+      "y": 122,
+      "width": 216,
+      "height": 116
+    },
+    "reference": {
+      "x": 492,
+      "y": 96,
+      "width": 104,
+      "height": 168
+    },
+    "synthetic": true
+  },
+  "shake": {
+    "frequency_hz": 7.2,
+    "amplitude_px": 0.65,
+    "lighting": "flicker",
+    "noise_sd": 4,
+    "camera": "shake",
+    "seed": 41,
+    "fps": 30,
+    "seconds": 6,
+    "size": 2,
+    "blur_px": 1,
+    "target": {
+      "x": 212,
+      "y": 122,
+      "width": 216,
+      "height": 116
+    },
+    "reference": {
+      "x": 492,
+      "y": 96,
+      "width": 104,
+      "height": 168
+    },
+    "synthetic": true
+  }
+}

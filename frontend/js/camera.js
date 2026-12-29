@@ -1,183 +1,121 @@
-/* ── Camera Feed + AI Overlay Renderer ────────────── */
+/* First-frame region selection and playback-synchronized motion overlay. */
+const video = document.getElementById("video");
+const canvas = document.getElementById("camera-canvas");
+const ctx = canvas.getContext("2d");
+const seek = document.getElementById("seek");
+const play = document.getElementById("play");
+let regions = {};
+let editing = "target";
+let dragStart = null;
 
-class CameraRenderer {
-    constructor(canvasId) {
-        this.canvas = document.getElementById(canvasId);
-        this.ctx = this.canvas ? this.canvas.getContext('2d') : null;
-        this.image = new Image();
-    }
-
-    renderFrame(data) {
-        if (!this.ctx || !data.frame) return;
-
-        this.image.onload = () => {
-            // Set canvas size to match image
-            this.canvas.width = this.image.width;
-            this.canvas.height = this.image.height;
-
-            // Draw base frame
-            this.ctx.drawImage(this.image, 0, 0);
-
-            // Draw AI overlay if structure detected
-            if (data.detected && data.bbox) {
-                this.drawOverlay(data);
-            }
-        };
-        this.image.src = 'data:image/jpeg;base64,' + data.frame;
-    }
-
-    drawOverlay(data) {
-        const ctx = this.ctx;
-        const bbox = data.bbox;
-        const threat = data.threat_level || 'NORMAL';
-
-        // Colors by threat
-        const colors = {
-            NORMAL: '#00ffc8',
-            WARNING: '#ffaa00',
-            DANGER: '#ff3333'
-        };
-        const color = colors[threat] || colors.NORMAL;
-
-        const x1 = bbox.x1, y1 = bbox.y1, x2 = bbox.x2, y2 = bbox.y2;
-        const bw = x2 - x1, bh = y2 - y1;
-        const bracketLen = Math.min(bw, bh) * 0.15;
-
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = color;
-
-        // Corner brackets
-        // Top-left
-        ctx.beginPath();
-        ctx.moveTo(x1 + bracketLen, y1);
-        ctx.lineTo(x1, y1);
-        ctx.lineTo(x1, y1 + bracketLen);
-        ctx.stroke();
-
-        // Top-right
-        ctx.beginPath();
-        ctx.moveTo(x2 - bracketLen, y1);
-        ctx.lineTo(x2, y1);
-        ctx.lineTo(x2, y1 + bracketLen);
-        ctx.stroke();
-
-        // Bottom-left
-        ctx.beginPath();
-        ctx.moveTo(x1 + bracketLen, y2);
-        ctx.lineTo(x1, y2);
-        ctx.lineTo(x1, y2 - bracketLen);
-        ctx.stroke();
-
-        // Bottom-right
-        ctx.beginPath();
-        ctx.moveTo(x2 - bracketLen, y2);
-        ctx.lineTo(x2, y2);
-        ctx.lineTo(x2, y2 - bracketLen);
-        ctx.stroke();
-
-        // Detection label
-        if (data.class_name) {
-            const label = `AUTO-DETECTED: ${data.class_name.toUpperCase()} · CONF: ${(data.confidence * 100).toFixed(1)}%`;
-            ctx.font = '11px JetBrains Mono, monospace';
-            ctx.fillStyle = 'rgba(0,0,0,0.6)';
-            const tw = ctx.measureText(label).width;
-            ctx.fillRect(x1, y1 - 22, tw + 12, 18);
-            ctx.fillStyle = color;
-            ctx.fillText(label, x1 + 6, y1 - 8);
-        }
-
-        // Status label
-        const statusLabel = `STATUS: ${threat}`;
-        ctx.font = '11px JetBrains Mono, monospace';
-        const stw = ctx.measureText(statusLabel).width;
-        ctx.fillStyle = 'rgba(0,0,0,0.6)';
-        ctx.fillRect(x2 - stw - 12, y1 - 22, stw + 12, 18);
-        ctx.fillStyle = color;
-        ctx.fillText(statusLabel, x2 - stw - 6, y1 - 8);
-
-        // Joint dots
-        const joints = data.joints || [];
-        const maxTension = data.max_tension || {};
-        const mtIdx = maxTension.index || 0;
-
-        joints.forEach((j, i) => {
-            const isMax = i === mtIdx && joints.length > 0;
-
-            if (isMax) {
-                // Max tension — larger red halo
-                ctx.beginPath();
-                ctx.arc(j.x, j.y, 10, 0, Math.PI * 2);
-                ctx.strokeStyle = 'rgba(255,51,51,0.5)';
-                ctx.lineWidth = 2;
-                ctx.stroke();
-
-                ctx.beginPath();
-                ctx.arc(j.x, j.y, 5, 0, Math.PI * 2);
-                ctx.fillStyle = '#ff3333';
-                ctx.fill();
-
-                // Max tension label
-                const mtLabel = `MAX_TENSION · ${maxTension.label || 'Joint-00'}`;
-                ctx.font = '9px JetBrains Mono, monospace';
-                ctx.fillStyle = 'rgba(0,0,0,0.6)';
-                const mtw = ctx.measureText(mtLabel).width;
-                ctx.fillRect(j.x + 14, j.y - 10, mtw + 8, 14);
-                ctx.fillStyle = '#ff3333';
-                ctx.fillText(mtLabel, j.x + 18, j.y + 1);
-
-                // Leader line
-                ctx.beginPath();
-                ctx.moveTo(j.x + 10, j.y);
-                ctx.lineTo(j.x + 14, j.y - 3);
-                ctx.strokeStyle = '#ff3333';
-                ctx.lineWidth = 1;
-                ctx.stroke();
-            } else {
-                // Normal joint — concentric circles
-                ctx.beginPath();
-                ctx.arc(j.x, j.y, 6, 0, Math.PI * 2);
-                ctx.strokeStyle = 'rgba(0,255,200,0.3)';
-                ctx.lineWidth = 1;
-                ctx.stroke();
-
-                ctx.beginPath();
-                ctx.arc(j.x, j.y, 3, 0, Math.PI * 2);
-                ctx.fillStyle = '#00ffc8';
-                ctx.fill();
-            }
-        });
-
-        // Optical flow arrows
-        const flowVectors = data.flow_vectors || [];
-        ctx.strokeStyle = 'rgba(200,200,200,0.6)';
-        ctx.lineWidth = 1;
-        flowVectors.forEach(fv => {
-            if (fv.magnitude > 0.5) {
-                const scale = 3;
-                const fromX = fv.x - fv.dx * scale;
-                const fromY = fv.y - fv.dy * scale;
-                const toX = fv.x;
-                const toY = fv.y;
-
-                ctx.beginPath();
-                ctx.moveTo(fromX, fromY);
-                ctx.lineTo(toX, toY);
-                ctx.stroke();
-
-                // Arrowhead
-                const angle = Math.atan2(fv.dy, fv.dx);
-                const headLen = 4;
-                ctx.beginPath();
-                ctx.moveTo(toX, toY);
-                ctx.lineTo(toX - headLen * Math.cos(angle - 0.5), toY - headLen * Math.sin(angle - 0.5));
-                ctx.moveTo(toX, toY);
-                ctx.lineTo(toX - headLen * Math.cos(angle + 0.5), toY - headLen * Math.sin(angle + 0.5));
-                ctx.stroke();
-            }
-        });
+function editRegion(name) {
+    editing = name;
+    for (const id of ["target", "reference"]) {
+        document.getElementById(id).classList.toggle("active", name === id);
     }
 }
 
-// Global camera instances
-const mainCamera = new CameraRenderer('camera-canvas');
-const lfCamera = new CameraRenderer('lf-canvas');
+function point(event) {
+    const rect = canvas.getBoundingClientRect();
+    const coord = (v, length, pixels) => Math.round(Math.max(0, Math.min(1, v / length)) * pixels);
+    return [coord(event.clientX - rect.left, rect.width, canvas.width),
+            coord(event.clientY - rect.top, rect.height, canvas.height)];
+}
+
+canvas.onpointerdown = event => {
+    if (!video.videoWidth || !event.isPrimary) return;
+    canvas.setPointerCapture(event.pointerId);
+    video.pause();
+    video.currentTime = 0;
+    dragStart = point(event);
+    invalidate();
+};
+canvas.onpointermove = event => {
+    if (!dragStart || !event.isPrimary) return;
+    const [x, y] = point(event);
+    const [x0, y0] = dragStart;
+    regions[editing] = {x: Math.min(x, x0), y: Math.min(y, y0),
+                         width: Math.abs(x - x0), height: Math.abs(y - y0)};
+    drawCamera();
+};
+canvas.onpointerup = event => {
+    canvas.onpointermove(event);
+    dragStart = null;
+    const box = regions[editing];
+    if (box && Math.min(box.width, box.height) < 24) {
+        delete regions[editing];
+        setStatus("Draw a region at least 24 × 24 px.", true);
+    }
+    drawCamera();
+};
+canvas.onpointercancel = () => { dragStart = null; };
+
+function drawCamera() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const time = video.currentTime;
+    const frame = result ? Math.min(result.frames - 1, Math.round(time * result.fps)) : 0;
+    const width = Math.max(1, canvas.width / 320);
+    for (const [name, box] of Object.entries(regions)) {
+        if (!box) continue;
+        const target = name === "target";
+        const color = target ? "#4effdf" : "#ffce5c";
+        const key = target ? (activeMethod === "phase_relative" ? "phase" : "target") : "camera";
+        const [dx, dy] = result?.tracks[key]?.[frame] ?? [0, 0];
+        const x = box.x + dx, y = box.y + dy;
+        ctx.lineWidth = width;
+        ctx.strokeStyle = color;
+        ctx.strokeRect(x, y, box.width, box.height);
+        ctx.fillStyle = color;
+        ctx.font = "bold " + 6 * width + "px system-ui";
+        const label = target ? "Target" : "Reference";
+        const textWidth = ctx.measureText(label).width;
+        ctx.fillRect(x, y - 10 * width, textWidth + 6 * width, 10 * width);
+        ctx.fillStyle = "#101a20";
+        ctx.fillText(label, x + 3 * width, y - 3 * width);
+        if (!measurement) continue;
+        ctx.fillStyle = color;
+        for (const [px, py] of result.corners[key] ?? []) {
+            ctx.beginPath();
+            ctx.arc(px + dx, py + dy, width, 0, 2 * Math.PI);
+            ctx.fill();
+        }
+    }
+    if (measurement && document.getElementById("magnify").checked) {
+        const {x, y, width: w, height: h} = regions.target;
+        const offset = measurement.relative_px[frame] * 8;
+        const cx = x + w / 2, cy = y + h / 2;
+        ctx.strokeStyle = "#ff6b35";
+        ctx.lineWidth = width * 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + (result.axis === "x" ? offset : 0), cy + (result.axis === "y" ? offset : 0));
+        ctx.stroke();
+        ctx.fillStyle = "#ff6b35";
+        ctx.beginPath();
+        ctx.arc(cx + (result.axis === "x" ? offset : 0), cy + (result.axis === "y" ? offset : 0),
+                width * 3, 0, 2 * Math.PI);
+        ctx.fill();
+    }
+    seek.value = time;
+    document.getElementById("time").textContent = time.toFixed(2) + " s";
+    drawSignal(time);
+}
+
+play.onclick = () => video.paused ? video.play() : video.pause();
+video.onplay = () => {
+    play.textContent = "Ⅱ";
+    play.ariaLabel = "Pause video";
+};
+video.onpause = () => {
+    play.textContent = "▶";
+    play.ariaLabel = "Play video";
+};
+seek.oninput = () => { video.currentTime = Number(seek.value); };
+video.onseeked = drawCamera;
+document.getElementById("magnify").onchange = drawCamera;
+
+function playback() {
+    drawCamera();
+    if (!video.paused) video.requestVideoFrameCallback(playback);
+}
+video.onplaying = playback;

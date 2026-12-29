@@ -1,44 +1,54 @@
+"""Estimate common image translation from stationary reference features."""
 import cv2
 import numpy as np
 
 
-class FrameStabilizer:
-    """ECC-based video stabilization to cancel camera shake."""
+class TrackingError(ValueError):
+    """The video does not support a measurement with these settings."""
 
-    def __init__(self):
-        self.prev_gray = None
-        self.warp_matrix = np.eye(2, 3, dtype=np.float32)
-        self.criteria = (
-            cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT,
-            50,   # max iterations
-            0.001  # epsilon
+
+class Flow:
+    """Track first-frame corners directly, avoiding integration drift."""
+
+    def __init__(self, first, mask, name):
+        self.first = first
+        self.name = name
+        self.points = cv2.goodFeaturesToTrack(
+            first, mask=mask, maxCorners=48, qualityLevel=0.01, minDistance=7
         )
+        if self.points is None or len(self.points) < 6:
+            raise TrackingError(f"Too few {name} corners. Select a larger, textured region.")
+        self.points = self.points.reshape(-1, 2)
+        self.minimum = max(6, len(self.points) // 3)
+        self.options = dict(winSize=(21, 21), maxLevel=2,
+                            criteria=(cv2.TERM_CRITERIA_COUNT | cv2.TERM_CRITERIA_EPS, 20, 0.01))
 
-    def stabilize(self, frame: np.ndarray) -> np.ndarray:
-        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+    def translation(self, gray):
+        forward, valid, _ = cv2.calcOpticalFlowPyrLK(
+            self.first, gray, self.points, None, **self.options
+        )
+        backward, returned, _ = cv2.calcOpticalFlowPyrLK(
+            gray, self.first, forward, None, **self.options
+        )
+        keep = (valid.ravel() == 1) & (returned.ravel() == 1)
+        keep &= np.linalg.norm(backward - self.points, axis=1) < 0.75
+        shifts = forward[keep] - self.points[keep]
+        if len(shifts) < self.minimum:
+            raise TrackingError(f"Lost {self.name} features. Check texture, lighting and motion.")
+        # Reject features moving differently from the dominant translation.
+        distances = np.linalg.norm(shifts - np.median(shifts, axis=0), axis=1)
+        inliers = distances <= max(0.5, 2.5 * np.median(distances))
+        if inliers.sum() < self.minimum:
+            raise TrackingError(f"Inconsistent {self.name} motion.")
+        return np.median(shifts[inliers], axis=0), int(inliers.sum())
 
-        if self.prev_gray is None:
-            self.prev_gray = gray
-            return frame
 
-        try:
-            _, warp = cv2.findTransformECC(
-                self.prev_gray,
-                gray,
-                self.warp_matrix.copy(),
-                cv2.MOTION_TRANSLATION,
-                self.criteria
-            )
-            stabilized = cv2.warpAffine(
-                frame, warp, (frame.shape[1], frame.shape[0]),
-                flags=cv2.INTER_LINEAR + cv2.WARP_INVERSE_MAP
-            )
-        except cv2.error:
-            stabilized = frame
-
-        self.prev_gray = gray
-        return stabilized
-
-    def reset(self):
-        self.prev_gray = None
-        self.warp_matrix = np.eye(2, 3, dtype=np.float32)
+def reference_flow(first, target, reference):
+    mask = np.zeros_like(first)
+    if reference is not None:
+        mask[reference.slices] = 255
+    else:
+        mask.fill(255)
+        # Exclude the target and its immediate surroundings from the camera estimate.
+        mask[target.padded(first.shape, 24)] = 0
+    return Flow(first, mask, "background")
