@@ -1,26 +1,15 @@
-# Python virtual environment
-backend/venv/
+__pycache__/
+*.py[cod]
+.venv*/
 venv/
 ENV/
 env/
-
-# Python cache files
-__pycache__/
-*.py[cod]
-*$py.class
-
-# Environment variables & secrets
+.pytest_cache/
 .env
-backend/.env
 *.env
-
-# Mac OS specific
 .DS_Store
-
-# Temp files & videos
 /tmp/
 *.mp4
+!frontend/samples/*.mp4
 *.avi
-
-# Logs
 *.log
