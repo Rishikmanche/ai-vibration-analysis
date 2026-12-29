@@ -45,11 +45,18 @@ def old_result(video, case, methods=legacy.CANDIDATES):
     return args, legacy.select(args, legacy.calibration()), ""
 
 
-def overlap(a, b):
-    if a is None:
+def decoy_coverage(region, decoys):
+    if not decoys:
         return 0.
-    return (max(0, min(a.x+a.width, b.x+b.width) - max(a.x, b.x))
-            * max(0, min(a.y+a.height, b.y+b.height) - max(a.y, b.y))) / (a.width*a.height)
+    covered = np.zeros((region.height, region.width), dtype=bool)
+    for box in decoys:
+        x0 = max(0, box.x - region.x)
+        x1 = min(region.width, box.x + box.width - region.x)
+        y0 = max(0, box.y - region.y)
+        y1 = min(region.height, box.y + box.height - region.y)
+        if x1 > x0 and y1 > y0:
+            covered[y0:y1, x0:x1] = True
+    return float(covered.mean())
 
 
 def base_row(case, method, value, error, truth):
@@ -102,7 +109,7 @@ def trial(video, case):
                    reference_inliers=diagnostics.get("reference_inliers"), target_inliers=new.get("target_quality"))
         if region and method != "none":
             row.update({f"reference_{key}": v for key, v in asdict(region).items()})
-            row["decoy_fraction"] = sum(overlap(region, box) for box in case.decoy_regions)
+            row["decoy_fraction"] = decoy_coverage(region, case.decoy_regions)
         yield row
 
     for method, candidate in (("lk_gate", "lk_relative"), ("hybrid", decision["chosen"])):
@@ -184,6 +191,10 @@ def read_rows(path):
     for row in result:
         for key in numbers:
             row[key] = float(row[key]) if row[key] else None
+        for key in ("texture_seed", "fps", "crf", "seconds", "reference_x", "reference_y",
+                    "reference_width", "reference_height", "candidate_tiles"):
+            if row[key] is not None:
+                row[key] = int(row[key])
         row["success"] = row["success"] == "True"
         row["reference_available"] = {"True": True, "False": False}.get(row["reference_available"])
     return result

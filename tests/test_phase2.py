@@ -7,7 +7,7 @@ import pytest
 from backend.compensation import analyze_compensation, reference_regions, weights
 from backend.vision import Region
 from experiments.phase2.metrics import paired
-from experiments.phase2.run import calibrate, score
+from experiments.phase2.run import calibrate, decoy_coverage, score
 from experiments.phase2.synthetic import CAMERAS, cases, render, vibration
 
 
@@ -61,6 +61,12 @@ def test_exposure_response():
     t = np.linspace(-case.shutter/(2*case.fps), case.shutter/(2*case.fps), 5001)
     centered = np.trapezoid(vibration(case, t), t)/(t[-1]-t[0])
     assert centered == pytest.approx(vibration(case, 0)*case.truth_peak_exposed/case.amplitude_px, rel=1e-7)
+
+
+def test_decoy_coverage_counts_overlapping_regions_once():
+    region = Region(0, 0, 100, 60)
+    decoys = (Region(0, 0, 50, 60), Region(25, 0, 50, 60), Region(120, 0, 100, 60))
+    assert decoy_coverage(region, decoys) == 0.75
 
 
 def test_paired_statistics_include_abstentions_as_failures():

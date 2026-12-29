@@ -32,7 +32,7 @@ def compensation(summary, out):
         values = [100*group[c]["successes"]/group[c]["n"] for c in modes]
         ax.bar(np.arange(4) + (i-2)*0.16, values, 0.15, color=COLORS[name], label=NAMES[name])
     ax.set_xticks(range(4), [v.title() for v in modes])
-    ax.set(ylabel="Joint success (% of all clips)", title="By camera motion", ylim=(0, 105))
+    ax.set(ylabel="Joint success (% of vibrating clips)", title="By camera motion", ylim=(0, 105))
     ax.legend(frameon=False, ncol=2, loc="upper right", fontsize=8)
     style(ax)
 
@@ -61,7 +61,7 @@ def confidence(summary, out):
         curve, bins = m["curve"], m["bins"]
         color = COLORS[name]
         axes[0].plot([r["coverage"] for r in curve], [r["risk"] for r in curve], lw=1.6,
-                     label=NAMES[name], color=color)
+                     label=NAMES[name], color=color, ls="--" if name == "hybrid" else "-")
         gate = m["frozen_gate"]
         if gate["accepted"]:
             axes[0].scatter(gate["coverage"], gate["incorrect"]/gate["accepted"], s=38, color=color)
