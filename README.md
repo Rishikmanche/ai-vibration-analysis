@@ -1,61 +1,125 @@
 # VibraSense AI
+### Can a camera distinguish true vibration from camera shake?
 
-VibraSense is a CPU-only research prototype for measuring periodic in-plane motion from video. It estimates frequency in hertz and peak displacement in pixels, with an optional physical scale. The research question is how to distinguish a vibrating target from motion introduced by the camera or the background.
+**Computer vision research prototype · CPU-only · Rishik Manche**
 
-**Rishik Manche · Independent research**
+[Read the research paper (PDF)](output/pdf/vibrasense.pdf) · [Research portfolio summary](docs/KAUST_SUMMARY.md) · [Run the demo](#run-locally) · [Full experimental results](#research-results) · [Verified Linux CI](https://github.com/Rishikmanche/ai-vibration-analysis/actions/runs/52753645266)
 
-[Manuscript PDF](output/pdf/vibrasense.pdf) · [LaTeX source](paper/vibrasense.tex) · [Phase 3 report](docs/PHASE3_REPORT.md) · [Dataset provenance](docs/PHASE3_DATASETS.md) · [Portfolio summary](docs/KAUST_SUMMARY.md) · [Publication assessment](docs/PUBLICATION_READINESS.md)
+## Abstract
 
-## Phase 3 findings
+A camera can appear to see vibration even when the observed object is stationary, simply because the camera itself moves. VibraSense investigates how to separate those two sources of motion using only video. It tracks image features, estimates camera movement from a reference region, and computes the vibration frequency and displacement from the corrected motion signal. Three experimental studies compare simple tracking, reliability-weighted compensation and adaptive geometric models, using held-out synthetic videos and limited checks against public recordings with independent sensors.
 
-The final synthetic test covered 135 vibrating clips and 60 stationary controls from 39 held-out scene blocks. Success required frequency error within 0.25 Hz and peak amplitude error within 20%. Rejections counted as failures.
+**Key insight:** camera compensation greatly improved estimation in controlled translation experiments, but sophisticated geometric models and confidence gates can miss genuine vibrations. The project reports both improvements and failures rather than equating high confidence with accuracy.
 
-| Method | Correct / 135 | Returns / 135 | False returns / 60 |
+## The problem, in 30 seconds
+
+Imagine filming a vibrating beam with a handheld camera. Motion in the video has two components: the beam's movement and the camera's movement. A conventional tracker can mistake the latter for a structural vibration.
+
+VibraSense addresses this by:
+
+1. Tracking a selected target and a stationary reference.
+2. Estimating and subtracting apparent camera motion.
+3. Converting the signed displacement trajectory into a frequency spectrum.
+4. Reporting a frequency, peak displacement and explicit tracking or reliability failures.
+
+The application reports displacement in **pixels** unless a physical scale is supplied. It does not certify structural safety or claim to replace calibrated sensors.
+
+## Working demonstration
+
+![VibraSense dashboard showing a synthetic camera-shake clip, tracked displacement and frequency spectrum](docs/dashboard.png)
+
+In this synthetic example, the known target frequency is **7.20 Hz** and the peak displacement is **0.65 px**. Uncorrected optical flow instead reports **2.202 Hz**, close to the imposed camera motion. After reference compensation, the estimator reports **7.201 Hz and 0.654 px**.
+
+The orange tracking marker exaggerates displacement by 8× **for visualization only**; the plots and exported numerical values use the original scale.
+
+The dashboard supports video uploads, target/reference region selection, sampling-rate checks, video playback, measured displacement, FFT plots, comparison of tracking methods and downloadable JSON results. It includes two explicitly labeled synthetic samples and works on a CPU without a webcam, cloud account, paid API or mandatory deep-learning model. The interactive dashboard uses the Phase 1 estimator; later experiments are separate research scripts.
+
+[Camera-shake input sample](frontend/samples/shake.mp4) · [Fixed-camera input sample](frontend/samples/steady.mp4) · [Local setup and recording instructions](#run-locally)
+
+## Research results
+
+### At a glance
+
+| Finding | Verified experimental result |
+|---|---|
+| Camera shake compensation (Phase 1) | Correct estimates increased from **48/144 (33.3%) to 136/144 (94.4%)** on controlled synthetic camera-shake clips. |
+| Weighted subtraction (Phase 2) | On 133 clips where both methods returned estimates, peak displacement MAE decreased from **0.725 px to 0.449 px**; overall success improvement was inconclusive. |
+| Adaptive geometry (Phase 3) | False returns decreased from **35/60 to 11/60 (68.6% fewer)** on synthetic stationary controls, but moving-clip success also decreased from 61/135 to 44/135. |
+| Independent sensor comparison | Compensated Lucas–Kanade differed from accelerometer peak frequencies by **0.01564 Hz and 0.00256 Hz** in two public laboratory recordings. |
+| Research software | **31 tests passed** in verified Ubuntu CI, including live API and Docker smoke checks. |
+
+These are separate experiments with different conditions and denominators. They are not a single aggregate accuracy score.
+
+### Study 1 — Does reference compensation improve measurement?
+
+**288 held-out vibrating synthetic clips**, including 144 with camera shake, plus eight stationary controls. A successful estimate meets both a frequency error of at most 0.25 Hz and a peak-amplitude error of at most 20%. Rejections count as failures; MAE is calculated only for returned estimates.
+
+| Method | Correct / 288 | Rejected | Frequency MAE (Hz) | Peak MAE (px) |
+|---|---:|---:|---:|---:|
+| Raw Lucas–Kanade | 164 (56.9%) | 15 | 1.4764 | 0.6422 |
+| Reference-compensated LK | **246 (85.4%)** | 25 | 0.0098 | 0.0094 |
+| Compensated phase correlation | 183 (63.5%) | 77 | 0.0858 | 0.0487 |
+| Adaptive selector | 243 (84.4%) | 38 | 0.0092 | 0.0081 |
+
+![Phase 1 benchmark: joint success and measurement error](results/comparison.png)
+
+Compensation was the main gain. The adaptive selector returned fewer incorrect estimates (7 versus 17 for compensated LK), but rejected more clips and did not improve overall success. All accepted adaptive estimates selected LK.
+
+[Study 1 report](docs/REPORT.md) · [Raw results](results/trials.csv) · [Summary](results/summary.json)
+
+### Study 2 — When does reference compensation help or hurt?
+
+**192 held-out vibrating clips and 32 stationary controls** in harder scenes with translation, rotation, perspective and moving backgrounds. Continuous reliability weighting correctly estimated 45/192 clips versus 41/192 for full manual subtraction. The paired difference was +2.1 percentage points (95% block-bootstrap interval −1.6 to +5.7); this does not establish a reliable overall gain. On the common subset of 133 clips with estimates from both methods, displacement MAE fell from 0.725 to 0.449 px.
+
+![Phase 2 compensation outcomes under different camera conditions](results/phase2/compensation.png)
+
+[Study 2 report](docs/PHASE2_REPORT.md) · [Protocol](docs/PHASE2_PROTOCOL.md) · [Raw results](results/phase2/final.csv)
+
+### Study 3 — Can we avoid false vibration detections?
+
+**195 held-out synthetic clips**: 135 vibrating clips and 60 stationary controls, grouped into 39 scene blocks. The setup tests adaptive affine/projective camera models and a stricter stationary-control gate.
+
+| Method | Correct / 135 vibrating clips | False / 60 stationary controls |
+|---|---:|---:|
+| Manual reference translation | 61 | 35 |
+| Robust affine | 26 | 4 |
+| Robust homography | 41 | 12 |
+| Adaptive geometry | 44 | 11 |
+| Adaptive spectral scan (ungated) | 48 | 32 |
+| Adaptive spectral scan (gated) | 8 | 0 |
+
+![Phase 3 benchmark: correct estimates versus false returns](results/phase3/outcomes.png)
+
+The adaptive geometric estimate recovered nine rotation cases that manual translation missed. The stricter gate eliminated all 32 observed false returns from its ungated scan, but retained only eight correct estimates and rejected every 0.08 px test clip. There were 12 stationary scene blocks; the exact 95% interval for the gated false-alarm block rate was 0–26.5%. Zero observed false detections does **not** imply a zero real-world false-alarm rate.
+
+[Study 3 report](docs/PHASE3_REPORT.md) · [Frozen protocol](docs/PHASE3_PROTOCOL.md) · [Raw results](results/phase3/final.csv) · [Reliability curves](results/phase3/reliability.png)
+
+## Physical sensor comparison
+
+The prototype was compared with public laboratory recordings from the [CAMELOT dataset](https://doi.org/10.5281/zenodo.10412857). Both ten-second recordings have nominal Fourier spacing of 0.1 Hz; the fitted estimates are displayed below to show the measured discrepancies, not physical measurement precision beyond the reference.
+
+| Recording | Accelerometer peak | Compensated LK estimate | Absolute difference |
 |---|---:|---:|---:|
-| No compensation | 36 | 126 | 48 |
-| Manual translation | 61 | 122 | 35 |
-| Reliability weighting | 57 | 124 | 35 |
-| Affine | 26 | 57 | 4 |
-| Homography | 41 | 96 | 12 |
-| Local interpolation | 46 | 125 | 33 |
-| Adaptive geometry | 44 | 91 | 11 |
-| Adaptive scan, ungated | 48 | 102 | 32 |
-| Adaptive scan, gated | 8 | 8 | 0 |
+| Unbraced frame | 3.0125 Hz | 2.9969 Hz | 0.01564 Hz |
+| B10 brace | 3.8750 Hz | 3.8776 Hz | 0.00256 Hz |
 
-The selector recovered nine rotation cases that manual translation missed. It also rejected all 30 vibrating clips with insufficient background texture. The paired difference against homography was +2.2 percentage points (95% interval 0.0 to +5.9, p = 0.50).
+The Phase 3 gate rejected both recordings. The data provide a limited frequency comparison, not proof that the stricter detector generalizes to physical vibration.
 
-The stationary-control gate removed 32 false returns at the cost of 40 correct estimates. All eight accepted estimates came from just three scenes at 1.4 px. At 0.08 px it rejected all 45 clips. The exact 95% interval for the false-alarm rate across stationary blocks was 0–26.5%. See the [risk–coverage curves](results/phase3/reliability.png) and [paired data](results/phase3/final.csv).
+A separate [shaker dataset](https://doi.org/10.5281/zenodo.21400638) exceeded the dashboard's frame limit and timing tolerance. A separate out-of-plane scale diagnostic estimated 0.04950 Hz against 0.05045 Hz in an independent position log. This checks frequency using a different measurement model.
 
-![Synthetic benchmark outcomes](results/phase3/outcomes.png)
+[Full sensor comparison](results/phase3/real-frequency.csv) · [Shaker diagnostic](results/phase3/real-shaker.json) · [Dataset attribution and methods](docs/PHASE3_DATASETS.md)
 
-## Physical recordings
+## Paper and reproducibility
 
-On two public CAMELOT impact tests, reference-subtracted Lucas–Kanade estimated **2.9969 and 3.8776 Hz** against accelerometer peaks of **3.0125 and 3.8750 Hz**. Both differences were below 0.016 Hz. The Phase 3 gate rejected both clips. These ten-second comparisons use the strongest directional sensor line and have a nominal Fourier spacing of 0.1 Hz. [CAMELOT dataset](https://doi.org/10.5281/zenodo.10412857) · [All estimates and rejections](results/phase3/real-frequency.csv)
+The [research manuscript (PDF)](output/pdf/vibrasense.pdf) includes the research question, literature, methods, experimental design, results, limitations and references. [LaTeX source](paper/vibrasense.tex) and the per-trial data are supplied for review.
 
-The original estimator rejected a separate 2,596-frame shaker recording at its frame limit. Its timing also exceeded the allowed variation. An independent scale diagnostic on that video gave 0.04950 Hz against 0.05045 Hz in the position log. This out-of-plane test uses irregular timestamps and a different measurement model. Both comparisons cover frequency only. [Shaker dataset](https://doi.org/10.5281/zenodo.21400638) · [Timing and diagnostic results](results/phase3/real-shaker.json)
+The evaluation uses held-out splits and explicitly counts rejected measurements as failures. Synthetic scenes come from a limited generator family; physical displacement accuracy, field false-alarm rates and generalization remain unverified. The manuscript is an **unpublished research manuscript**, not a peer-reviewed paper or accepted publication. See the [publication assessment](docs/PUBLICATION_READINESS.md).
 
-## Dashboard
+The CPU application and regression tests have passed on macOS (reported by the development run) and Ubuntu ([31-test CI run](https://github.com/Rishikmanche/ai-vibration-analysis/actions/runs/52753645266)). A verified public deployment is not currently available; local reproduction is supported.
 
-![Synthetic camera-shake sample in the dashboard](docs/dashboard.png)
+---
 
-**Synthetic example.** The target vibrates at 7.20 Hz with a peak amplitude of 0.65 px. Raw Lucas–Kanade tracking reports 2.202 Hz, close to the imposed camera shake. With the stationary reference subtracted, the adaptive result is 7.201 Hz and 0.654 px. The orange marker magnifies the measured motion by 8× for visibility. Plots and downloads use the original scale.
-
-[Research report](docs/REPORT.md) · [Held-out results](results/summary.json) · [Per-clip data](results/trials.csv) · [Evaluation code](experiments/evaluate.py)
-
-**Phase 2 research** compares fixed and reliability-weighted camera compensation on separate synthetic splits. The Phase 1 dashboard and results above are preserved. See the [Phase 2 report](docs/PHASE2_REPORT.md), [manuscript draft](docs/MANUSCRIPT.md), and [smartphone validation protocol](docs/SMARTPHONE_PROTOCOL.md).
-
-## Phase 1 results
-
-Across 288 held-out synthetic vibration clips, **camera compensation was the largest improvement**. In the 144 camera-shake clips, raw optical flow met both tolerances on 48 clips and relative Lucas–Kanade on 136.
-
-| Method | Joint success | Rejected | Frequency MAE (Hz) | Peak MAE (px) | Median CPU fps |
-|---|---:|---:|---:|---:|---:|
-| Raw LK | 164/288 | 15 | 1.4764 | 0.6422 | 394 |
-| Relative LK | 246/288 | 25 | 0.0098 | 0.0094 | 299 |
-| Relative phase | 183/288 | 77 | 0.0858 | 0.0487 | 371 |
-| Adaptive | 243/288 | 38 | 0.0092 | 0.0081 | 283 |
-
-The adaptive method returned fewer wrong estimates than compensated LK (7 versus 17) at the cost of 13 additional rejections. It selected LK for every accepted clip and missed three successes relative to that baseline. Errors are averages over returned estimates. Joint success counts every rejection as a failure. The [report](docs/REPORT.md) includes the ablations, controls and calibration analysis.
+## Technical guide
 
 ## Run locally
 
