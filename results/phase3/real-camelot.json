@@ -1,0 +1,275 @@
+[
+  {
+    "test": "first",
+    "source": "1_IMP_WO_Y_MVI_1977_MUTE.MOV",
+    "target": [
+      450,
+      85,
+      90,
+      99
+    ],
+    "reference": [
+      296,
+      95,
+      116,
+      214
+    ],
+    "start_s": 4.84,
+    "last_s": 14.8,
+    "frames": 250,
+    "capture_fps": 24.999999999999996,
+    "sensor_impact_s": 5.05,
+    "sensor_hz": 3.0125,
+    "results": {
+      "phase1": {
+        "estimates": {
+          "lk_raw": {
+            "frequency_hz": 2.996055656715679,
+            "peak_px": 0.14529365929370924
+          },
+          "lk_relative": {
+            "frequency_hz": 2.9968612618523394,
+            "peak_px": 0.1431340057186465
+          },
+          "phase_relative": {
+            "frequency_hz": 3.0009265753716905,
+            "peak_px": 0.11906824186310855
+          }
+        },
+        "errors": {},
+        "frames": 250,
+        "fps": 25.0,
+        "elapsed_ms": 7238.829416994122,
+        "selection": {
+          "scores": {
+            "lk_relative": 0.807564957279896,
+            "phase_relative": 0.3689432635472582
+          },
+          "chosen": "lk_relative",
+          "threshold": 0.6,
+          "accepted": true
+        }
+      },
+      "phase2": {
+        "estimates": {
+          "none": {
+            "frequency_hz": 2.996055656715679,
+            "peak_px": 0.14529365929370924
+          },
+          "full": {
+            "frequency_hz": 2.996671902530095,
+            "peak_px": 0.14338896977124346
+          },
+          "binary": {
+            "frequency_hz": 2.996055656715679,
+            "peak_px": 0.14529365929370924
+          },
+          "weighted": {
+            "frequency_hz": 2.9961479206935784,
+            "peak_px": 0.14500317058603193
+          },
+          "no_spatial": {
+            "frequency_hz": 2.9965478901841367,
+            "peak_px": 0.1437655942282188
+          },
+          "no_residual": {
+            "frequency_hz": 2.99614792121669,
+            "peak_px": 0.14500316894439833
+          },
+          "no_noise": {
+            "frequency_hz": 2.99614807617421,
+            "peak_px": 0.1450026826580364
+          },
+          "auto_full": {
+            "frequency_hz": 2.998547637911802,
+            "peak_px": 0.08997922922727838
+          },
+          "auto_weighted": {
+            "frequency_hz": 2.9975168424341314,
+            "peak_px": 0.10700486160830402
+          }
+        },
+        "errors": {},
+        "frames": 250,
+        "fps": 25.0,
+        "elapsed_ms": 7303.963500002283
+      },
+      "phase3": {
+        "estimates": {
+          "none": {
+            "frequency_hz": 2.99462899012119,
+            "peak_px": 0.14386939688864464
+          },
+          "weighted": {
+            "frequency_hz": 2.994719992085748,
+            "peak_px": 0.14357245853894357
+          },
+          "translation": {
+            "frequency_hz": 2.9952373101057463,
+            "peak_px": 0.14191999349876902
+          },
+          "local": {
+            "frequency_hz": 2.988352705342605,
+            "peak_px": 0.03417878790804466
+          },
+          "adaptive": {
+            "frequency_hz": 2.9879061595682366,
+            "peak_px": 0.10117187946693064
+          },
+          "unanchored": {
+            "frequency_hz": 2.9879061595682366,
+            "peak_px": 0.10117187946693064
+          }
+        },
+        "errors": {
+          "affine": "Geometric fit lacks stable, distributed consensus.",
+          "homography": "Peak outside the usable band. Capture more cycles or increase FPS."
+        },
+        "frames": 250,
+        "fps": 25.0,
+        "elapsed_ms": 7530.020167003386,
+        "adaptive_scan": {
+          "frequency_hz": 2.996880772832453,
+          "peak_px": 0.0992255038862001,
+          "model": {
+            "global_translation": 249
+          },
+          "synthetic_rank": 0.92,
+          "passes_synthetic_threshold": false
+        }
+      }
+    }
+  },
+  {
+    "test": "second",
+    "source": "2_IMP_B10_Y_MVI_1978_MUTE.MOV",
+    "target": [
+      450,
+      85,
+      90,
+      99
+    ],
+    "reference": [
+      296,
+      95,
+      116,
+      214
+    ],
+    "start_s": 4.84,
+    "last_s": 14.8,
+    "frames": 250,
+    "capture_fps": 24.999999999999996,
+    "sensor_impact_s": 5.03,
+    "sensor_hz": 3.875,
+    "results": {
+      "phase1": {
+        "estimates": {
+          "lk_raw": {
+            "frequency_hz": 3.876131231512854,
+            "peak_px": 0.11165402991354158
+          },
+          "lk_relative": {
+            "frequency_hz": 3.8775606104681395,
+            "peak_px": 0.11056527773756006
+          }
+        },
+        "errors": {
+          "phase_relative": "No sufficiently strong periodic motion in the selected direction."
+        },
+        "frames": 250,
+        "fps": 25.0,
+        "elapsed_ms": 7269.6801659913035,
+        "selection": {
+          "scores": {
+            "lk_relative": 0.6917461825169859
+          },
+          "chosen": "lk_relative",
+          "threshold": 0.6,
+          "accepted": true
+        }
+      },
+      "phase2": {
+        "estimates": {
+          "none": {
+            "frequency_hz": 3.876131231512854,
+            "peak_px": 0.11165402991354158
+          },
+          "full": {
+            "frequency_hz": 3.8774628580266404,
+            "peak_px": 0.11059011664094763
+          },
+          "binary": {
+            "frequency_hz": 3.876131231512854,
+            "peak_px": 0.11165402991354158
+          },
+          "weighted": {
+            "frequency_hz": 3.876658152403651,
+            "peak_px": 0.11121941276195804
+          },
+          "no_spatial": {
+            "frequency_hz": 3.877340395919887,
+            "peak_px": 0.11068415751179879
+          },
+          "no_residual": {
+            "frequency_hz": 3.8766581556330917,
+            "peak_px": 0.11121941016861511
+          },
+          "no_noise": {
+            "frequency_hz": 3.876659925234043,
+            "peak_px": 0.11121798922908932
+          },
+          "auto_full": {
+            "frequency_hz": 3.8778244504863384,
+            "peak_px": 0.10539861271047307
+          },
+          "auto_weighted": {
+            "frequency_hz": 3.876834463650227,
+            "peak_px": 0.10884517003190504
+          }
+        },
+        "errors": {},
+        "frames": 250,
+        "fps": 25.0,
+        "elapsed_ms": 7424.731665989384
+      },
+      "phase3": {
+        "estimates": {
+          "none": {
+            "frequency_hz": 3.8763253201835113,
+            "peak_px": 0.10959637676159435
+          },
+          "weighted": {
+            "frequency_hz": 3.876856662992446,
+            "peak_px": 0.10916342814686351
+          },
+          "translation": {
+            "frequency_hz": 3.87767549766989,
+            "peak_px": 0.10853242537334605
+          },
+          "local": {
+            "frequency_hz": 3.8790628963782687,
+            "peak_px": 0.04795068295141027
+          }
+        },
+        "errors": {
+          "homography": "Geometric fit lacks stable, distributed consensus.",
+          "affine": "Geometric fit lacks stable, distributed consensus.",
+          "adaptive": "Peak outside the usable band. Capture more cycles or increase FPS.",
+          "unanchored": "Peak outside the usable band. Capture more cycles or increase FPS."
+        },
+        "frames": 250,
+        "fps": 25.0,
+        "elapsed_ms": 7940.462250000564,
+        "adaptive_scan": {
+          "frequency_hz": 3.8739203673600384,
+          "peak_px": 0.0702045627022897,
+          "model": {
+            "global_translation": 249
+          },
+          "synthetic_rank": 0.92,
+          "passes_synthetic_threshold": false
+        }
+      }
+    }
+  }
+]

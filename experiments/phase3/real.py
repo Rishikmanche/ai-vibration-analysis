@@ -76,7 +76,7 @@ def frames(path):
 
 
 def excerpt(path, output, start, duration):
-    """Copy decoded luminance losslessly, preserving the source timing to 1 ms."""
+    """Copy the 25 Hz source luminance losslessly and verify the frame cadence."""
     times = []
     with av.open(str(output), "w") as destination:
         stream = destination.add_stream("ffv1", rate=25)
@@ -158,7 +158,8 @@ def comparison(root, out, selection):
             times = excerpt(root/SOURCES[key], clip, config["start_s"], 10.)
             results = evaluate_video(clip, target, reference, model)
         hit, sensor = sensor_frequency(sensor_samples(root/SOURCES["impulsive"], index))
-        cases.append({"test": key, "source": SOURCES[key], "start_s": times[0], "last_s": times[-1],
+        cases.append({"test": key, "source": SOURCES[key], "target": config["target"],
+                      "reference": config["reference"], "start_s": times[0], "last_s": times[-1],
                       "frames": len(times), "capture_fps": (len(times)-1)/(times[-1]-times[0]),
                       "sensor_impact_s": hit, "sensor_hz": sensor, "results": results})
         for phase, result in results.items():
@@ -171,6 +172,16 @@ def comparison(root, out, selection):
                 rows.append({"test": key, "phase": phase, "method": method, "sensor_hz": sensor,
                              "frequency_hz": freq, "absolute_error_hz": abs(freq-sensor) if freq else None,
                              "reason": result["errors"].get(method, "")})
+            if phase == "phase3" and "adaptive_scan" in result:
+                scan = result["adaptive_scan"]
+                freq = scan["frequency_hz"]
+                rows.append({"test": key, "phase": phase, "method": "adaptive_scan", "sensor_hz": sensor,
+                             "frequency_hz": freq, "absolute_error_hz": abs(freq-sensor), "reason": ""})
+                accepted = scan["passes_synthetic_threshold"]
+                rows.append({"test": key, "phase": phase, "method": "adaptive_gated", "sensor_hz": sensor,
+                             "frequency_hz": freq if accepted else None,
+                             "absolute_error_hz": abs(freq-sensor) if accepted else None,
+                             "reason": "" if accepted else "Stationary-null gate"})
     write_csv(out/"real-frequency.csv", rows)
     (out/"real-camelot.json").write_text(json.dumps(cases, indent=2, allow_nan=False)+"\n")
 
@@ -181,9 +192,11 @@ def shaker(root, out):
     sensor = np.loadtxt(root/SOURCES["zhang-sensor"], skiprows=4)
     times = []
     distances = []
+    frame_times = []
     # First-frame checker corners, chosen on appearance before evaluating the signal.
     first = None
     for frame in frames(video):
+        frame_times.append(frame.time)
         gray = frame.to_ndarray(format="gray")
         if first is None:
             first = gray
@@ -200,7 +213,7 @@ def shaker(root, out):
         distances.append(float(np.sum(measured*initial)/np.sum(initial**2) - 1))
         times.append(float(frame.time))
     times = np.asarray(times)
-    interval = np.diff(times)
+    interval = np.diff(frame_times)
     frequency = np.arange(.015, .25, .00025)
     periodogram = lombscargle(times, detrend(distances), 2*np.pi*frequency)
     f_camera = float(frequency[np.argmax(periodogram)])
@@ -208,7 +221,8 @@ def shaker(root, out):
     freq = np.fft.rfftfreq(8*len(signal), .001)
     power = abs(np.fft.rfft(signal*np.hanning(len(signal)), n=8*len(signal)))
     sensor_peak = float(freq[np.argmax(power)])
-    results = {"frames_used": len(times), "first_time_s": float(times[0]), "last_time_s": float(times[-1]),
+    results = {"frames_decoded": len(frame_times), "frames_used": len(times),
+               "first_time_s": float(times[0]), "last_time_s": float(times[-1]),
                "interval_min_s": float(interval.min()), "interval_max_s": float(interval.max()),
                "sensor_record_s": len(sensor)/1000, "sensor_peak_hz": sensor_peak,
                "scale_peak_hz": f_camera, "abs_error_hz": abs(f_camera-sensor_peak)}

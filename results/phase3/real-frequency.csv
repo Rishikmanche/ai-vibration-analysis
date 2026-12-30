@@ -1,0 +1,45 @@
+test,phase,method,sensor_hz,frequency_hz,absolute_error_hz,reason
+first,phase1,lk_raw,3.0125,2.996055656715679,0.016444343284321317,
+first,phase1,lk_relative,3.0125,2.9968612618523394,0.015638738147660813,
+first,phase1,phase_relative,3.0125,3.0009265753716905,0.011573424628309681,
+first,phase2,auto_full,3.0125,2.998547637911802,0.013952362088198278,
+first,phase2,auto_weighted,3.0125,2.9975168424341314,0.014983157565868765,
+first,phase2,binary,3.0125,2.996055656715679,0.016444343284321317,
+first,phase2,full,3.0125,2.996671902530095,0.01582809746990499,
+first,phase2,no_noise,3.0125,2.99614807617421,0.016351923825790315,
+first,phase2,no_residual,3.0125,2.99614792121669,0.01635207878331002,
+first,phase2,no_spatial,3.0125,2.9965478901841367,0.01595210981586348,
+first,phase2,none,3.0125,2.996055656715679,0.016444343284321317,
+first,phase2,weighted,3.0125,2.9961479206935784,0.016352079306421796,
+first,phase3,adaptive,3.0125,2.9879061595682366,0.024593840431763603,
+first,phase3,affine,3.0125,,,"Geometric fit lacks stable, distributed consensus."
+first,phase3,homography,3.0125,,,Peak outside the usable band. Capture more cycles or increase FPS.
+first,phase3,local,3.0125,2.988352705342605,0.02414729465739507,
+first,phase3,none,3.0125,2.99462899012119,0.017871009878810185,
+first,phase3,translation,3.0125,2.9952373101057463,0.017262689894253835,
+first,phase3,unanchored,3.0125,2.9879061595682366,0.024593840431763603,
+first,phase3,weighted,3.0125,2.994719992085748,0.01778000791425205,
+first,phase3,adaptive_scan,3.0125,2.996880772832453,0.015619227167547045,
+first,phase3,adaptive_gated,3.0125,,,Stationary-null gate
+second,phase1,lk_raw,3.875,3.876131231512854,0.0011312315128542139,
+second,phase1,lk_relative,3.875,3.8775606104681395,0.0025606104681394903,
+second,phase1,phase_relative,3.875,,,No sufficiently strong periodic motion in the selected direction.
+second,phase2,auto_full,3.875,3.8778244504863384,0.0028244504863383924,
+second,phase2,auto_weighted,3.875,3.876834463650227,0.0018344636502272138,
+second,phase2,binary,3.875,3.876131231512854,0.0011312315128542139,
+second,phase2,full,3.875,3.8774628580266404,0.002462858026640369,
+second,phase2,no_noise,3.875,3.876659925234043,0.0016599252340427917,
+second,phase2,no_residual,3.875,3.8766581556330917,0.0016581556330916847,
+second,phase2,no_spatial,3.875,3.877340395919887,0.002340395919886884,
+second,phase2,none,3.875,3.876131231512854,0.0011312315128542139,
+second,phase2,weighted,3.875,3.876658152403651,0.0016581524036509698,
+second,phase3,adaptive,3.875,,,Peak outside the usable band. Capture more cycles or increase FPS.
+second,phase3,affine,3.875,,,"Geometric fit lacks stable, distributed consensus."
+second,phase3,homography,3.875,,,"Geometric fit lacks stable, distributed consensus."
+second,phase3,local,3.875,3.8790628963782687,0.004062896378268732,
+second,phase3,none,3.875,3.8763253201835113,0.0013253201835112804,
+second,phase3,translation,3.875,3.87767549766989,0.00267549766989017,
+second,phase3,unanchored,3.875,,,Peak outside the usable band. Capture more cycles or increase FPS.
+second,phase3,weighted,3.875,3.876856662992446,0.0018566629924459122,
+second,phase3,adaptive_scan,3.875,3.8739203673600384,0.0010796326399615808,
+second,phase3,adaptive_gated,3.875,,,Stationary-null gate

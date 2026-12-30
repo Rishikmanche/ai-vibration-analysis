@@ -1,0 +1,95 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,headheight=14pt]{geometry}
+\usepackage{lmodern,amsmath,amssymb,booktabs,graphicx,natbib,hyperref,xcolor,fancyhdr}
+\usepackage{microtype}
+\definecolor{ink}{HTML}{213653}
+\definecolor{accent}{HTML}{175E75}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=ink,
+  pdftitle={Camera motion and false vibration detections in monocular video},pdfauthor={Rishik Manche}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}Rishik Manche \quad / \quad Independent research}
+\fancyhead[R]{\small\color{ink}VibraSense AI}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{1em}
+\setlength{\emergencystretch}{2em}
+\urlstyle{same}
+\def\UrlBreaks{\do\/\do\-\do\.\do\_\do\:\do\?\do\=}
+\graphicspath{{../results/phase3/}}
+\newcommand{\sectionhead}[1]{\par\medskip\noindent{\large\bfseries\color{ink}#1}\par\smallskip}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries\color{ink}Camera motion and false vibration detections\\[2pt]in monocular video\par}
+\vspace{7pt}
+{\large Rishik Manche}\\[2pt]
+{\small Independent research \quad$\cdot$\quad VibraSense AI}
+\end{center}
+\input{abstract.tex}
+\section{Introduction}
+A fixed object can appear to oscillate in a moving camera. A nearby reference can remove a shared translation, but rotation produces different displacements at different image locations. A coherent moving background adds a further ambiguity. If all reference features belong to the same moving surface, consistency alone cannot establish that the camera moved.
+
+Two earlier synthetic experiments on a single fixture motivated this study. Reference subtraction improved success under camera shake, while on the broader second benchmark the weighted method returned periodic estimates on 22 of 32 stationary controls. This raises a practical question. How much of the error comes from the spatial model of camera motion, and how much can a detector prevent by withholding weak or ambiguous estimates?
+
+We compare rigid image translation, local interpolation, affine and projective registration on a shared bank of tracked points. We also compare a clip-level model selector with fixed models. A stationary-control experiment separates the effect of the spectral gate from that of compensation. We report both errors and the number of clips on which the method returned an estimate.
+
+\section{Related work and research gap}
+Lucas and Kanade introduced gradient-based registration \citep{lucas1981}. Robust consensus estimation \citep{fischler1981} and planar projective geometry \citep{hartley2004} provide the basis for fitting transformations to background points. Yoneyama and Ueda used perspective correction for bridge deflection \citep{yoneyama2012}. Feng et al.\ compared video displacement with laser measurements \citep{feng2015}. Xu and Brownjohn surveyed calibration and tracking choices \citep{xu2018}, and Luo et al.\ examined illumination and camera vibration in field measurements \citep{luo2018}.
+
+Temporal phase manipulation in a steerable pyramid can reveal subtle motion \citep{wadhwa2013}. Phase nonlinearity can also weight local displacement estimates \citep{kong2025}. Our earlier hybrid used a different method, Fourier phase correlation between image crops. Here the geometry comparison uses only Lucas--Kanade (LK). The contribution is a controlled comparison of established estimators under the same target motion, with explicit stationary controls and a stress test for moving background contamination.
+
+\section{Measurement and compensation}
+Let $x_i$ denote a first-frame target corner and $u_{it}$ its observed location at frame $t$. We track points directly from frame zero with pyramidal LK, reject forward--backward errors of at least 0.75 pixels and require at least six valid target points and one third of the starting set. With a fitted camera map $H_t$ from the first frame to frame $t$, the signed displacement along axis $e$ is
+\begin{equation}
+ d_t = \operatorname{median}_{i\in I_t}\left[e^\top\{\pi(H_t^{-1}\bar u_{it})-x_i\}\right],
+\end{equation}
+where bars denote homogeneous coordinates, $\pi$ divides by the last coordinate and $I_t$ indexes accepted points. The estimator evaluates each inverse transform at the observed target points.
+
+\subsection{Baselines and model selection}
+Identity gives uncompensated motion. A manual reference gives a median shift $r_t$ and the full translation baseline subtracts $r_t$. The weighted baseline subtracts $w r_t$ with $w=S/(S+E)$. Here $S$ is detrended reference power minus estimated split-corner noise power, clipped at zero. $E$ combines noise power, squared tracking residual, squared disagreement with spatial neighbors and a small floor. A local baseline averages up to three nearby tile translations using inverse-distance weights.
+
+A four-by-three grid supplies background features outside a 12-pixel target buffer. We reserve every third point in each tile for validation and exclude the independent reference box from fitting. Global translation uses a median shift. Affine and projective models use RANSAC with a 0.75-pixel inlier radius. We require at least 50\% inliers and distributed support across at least three tiles for affine and four for homography. We reject ill-conditioned maps, implausible denominators and excessive extrapolation outside the inlier hull. Correspondences are centered and scaled by the larger image dimension before fitting.
+
+A clip must have valid fits throughout. For each global model, we compute the median across frames of
+\begin{equation}
+ L = b + 0.25(1-q) + k(0.008 + r/\sqrt{n}),
+\end{equation}
+where $b$ is median tile reprojection error on held-out corners in pixels, $q$ is the fraction of those corners within 0.75 pixels, $k$ is the parameter count, $r$ is median forward--backward error and $n$ counts training inliers. The selector minimizes $L$ among models with median $q\geq0.55$, median $b\leq0.60$ pixels and, when available, independent anchor error at most 0.65 pixels. It uses one model for the entire clip. The unanchored ablation omits the final check.
+
+\subsection{Spectral estimation and abstention}
+We derive sampling from presentation timestamps, reject intervals differing from the mean by more than 5\%, and interpolate onto a uniform grid. We remove a line and apply a Hann window \citep{harris1978}. The legacy estimator rejects weak and boundary peaks. The alternative scan uses eightfold zero padding and a band from the larger of 0.75 Hz and two cycles per record to $0.45 f_s$. A sinusoid plus trend fit at the interpolated peak supplies amplitude $A$ and residual RMS $\sigma$. The statistic is
+\begin{equation}
+ T=\frac{A}{\sqrt{\sigma^2+0.02^2+(b/2)^2}}
+   \max\!\left(0,\frac{2c_1^\top c_2}{\|c_1\|^2+\|c_2\|^2+10^{-16}}\right).
+\end{equation}
+The two vectors $c_1,c_2$ contain sine and cosine coefficients on the first and second halves at the common frequency. We set $b=0$ for methods without reprojection diagnostics. This score can be large for a coherent distractor.
+
+We calibrate the entire scan on stationary scene blocks. With $M_j$ the maximum score across five camera trajectories for stationary block $j$, we use
+\begin{equation}
+ p(T)=\frac{1+\sum_{j=1}^{24}\mathbf{1}\{M_j\ge T\}}{25}.
+\end{equation}
+The detector accepts when $p\le0.10$. Under exchangeability of null blocks, the maximum of a new block has a uniform rank in the absence of ties. Counting ties conservatively bounds the chance of at least one false return per new block by $2/25$. This statement concerns the synthetic null distribution and a fixed detector \citep{shafer2008}. A separate monotone logistic fit to $\log(1+T)$ estimates the probability of joint accuracy for risk--coverage analysis \citep{geifman2017}.
+
+\section{Experimental design}
+The simulation uses 256 by 160 pixels at 32 frames/s over three seconds. Each block pairs five camera paths with the same texture and nuisance settings. The paths represent a fixed camera, translation, rotation, a changing projective transform and a two-layer parallax proxy. We vary three target shapes, three textures, background motion and texture, H.264 compression, image noise and exposure duration. The renderer averages three samples per exposure. Ground truth is commanded displacement before camera projection and temporal integration.
+
+\begin{center}\small
+\begin{tabular}{lrrrrl}\toprule
+Split & Seed & Moving blocks & Null blocks & Clips & Frequencies (Hz)\\\midrule
+Development & 40921 & 6 & 3 & 45 & 2.2, 4.4, 8.0\\
+Calibration & 51767 & 12 & 24 & 180 & 2.7, 5.6, 9.0\\
+Final & 63197 & 27 & 12 & 195 & 3.1, 6.8, 10.2\\\bottomrule
+\end{tabular}
+\end{center}
+
+The final moving clips span peak amplitudes of 0.08, 0.35 and 1.4 pixels. Joint success requires frequency error at most 0.25 Hz and amplitude error at most 20\%. A rejection counts as a failure. We report errors conditional on an estimate, false returns on stationary targets and the risk among accepted clips at each coverage. We resample 5,000 scene blocks for paired percentile intervals and use a two-sided exact block sign-randomization test. Secondary comparisons are descriptive. The computational timings include decoding and failures on ten separately timed clips.
+
+\input{results.tex}
+\input{external.tex}
+\input{discussion.tex}
+\small
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+\end{document}
