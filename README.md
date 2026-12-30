@@ -1,6 +1,40 @@
 # VibraSense AI
 
-A local computer-vision research prototype for measuring periodic in-plane motion from video. It estimates dominant frequency in hertz and peak displacement in pixels, with an optional user-supplied scale. The experiment asks whether a quality-based choice between optical flow and phase correlation improves the accuracy of accepted estimates.
+VibraSense is a CPU-only research prototype for measuring periodic in-plane motion from video. It estimates frequency in hertz and peak displacement in pixels, with an optional physical scale. The research question is how to distinguish a vibrating target from motion introduced by the camera or the background.
+
+**Rishik Manche · Independent research**
+
+[Manuscript PDF](output/pdf/vibrasense.pdf) · [LaTeX source](paper/vibrasense.tex) · [Phase 3 report](docs/PHASE3_REPORT.md) · [Dataset provenance](docs/PHASE3_DATASETS.md) · [Portfolio summary](docs/KAUST_SUMMARY.md) · [Publication assessment](docs/PUBLICATION_READINESS.md)
+
+## Phase 3 findings
+
+The final synthetic test covered 135 vibrating clips and 60 stationary controls from 39 held-out scene blocks. Success required frequency error within 0.25 Hz and peak amplitude error within 20%. Rejections counted as failures.
+
+| Method | Correct / 135 | Returns / 135 | False returns / 60 |
+|---|---:|---:|---:|
+| No compensation | 36 | 126 | 48 |
+| Manual translation | 61 | 122 | 35 |
+| Reliability weighting | 57 | 124 | 35 |
+| Affine | 26 | 57 | 4 |
+| Homography | 41 | 96 | 12 |
+| Local interpolation | 46 | 125 | 33 |
+| Adaptive geometry | 44 | 91 | 11 |
+| Adaptive scan, ungated | 48 | 102 | 32 |
+| Adaptive scan, gated | 8 | 8 | 0 |
+
+The selector recovered nine rotation cases that manual translation missed. It also rejected all 30 vibrating clips with insufficient background texture. The paired difference against homography was +2.2 percentage points (95% interval 0.0 to +5.9, p = 0.50).
+
+The stationary-control gate removed 32 false returns at the cost of 40 correct estimates. All eight accepted estimates came from just three scenes at 1.4 px. At 0.08 px it rejected all 45 clips. The exact 95% interval for the false-alarm rate across stationary blocks was 0–26.5%. See the [risk–coverage curves](results/phase3/reliability.png) and [paired data](results/phase3/final.csv).
+
+![Synthetic benchmark outcomes](results/phase3/outcomes.png)
+
+## Physical recordings
+
+On two public CAMELOT impact tests, reference-subtracted Lucas–Kanade estimated **2.9969 and 3.8776 Hz** against accelerometer peaks of **3.0125 and 3.8750 Hz**. Both differences were below 0.016 Hz. The Phase 3 gate rejected both clips. These ten-second comparisons use the strongest directional sensor line and have a nominal Fourier spacing of 0.1 Hz. [CAMELOT dataset](https://doi.org/10.5281/zenodo.10412857) · [All estimates and rejections](results/phase3/real-frequency.csv)
+
+The original estimator rejected a separate 2,596-frame shaker recording at its frame limit. Its timing also exceeded the allowed variation. An independent scale diagnostic on that video gave 0.04950 Hz against 0.05045 Hz in the position log. This out-of-plane test uses irregular timestamps and a different measurement model. Both comparisons cover frequency only. [Shaker dataset](https://doi.org/10.5281/zenodo.21400638) · [Timing and diagnostic results](results/phase3/real-shaker.json)
+
+## Dashboard
 
 ![Synthetic camera-shake sample in the dashboard](docs/dashboard.png)
 
@@ -10,7 +44,7 @@ A local computer-vision research prototype for measuring periodic in-plane motio
 
 **Phase 2 research** compares fixed and reliability-weighted camera compensation on separate synthetic splits. The Phase 1 dashboard and results above are preserved. See the [Phase 2 report](docs/PHASE2_REPORT.md), [manuscript draft](docs/MANUSCRIPT.md), and [smartphone validation protocol](docs/SMARTPHONE_PROTOCOL.md).
 
-## Results
+## Phase 1 results
 
 Across 288 held-out synthetic vibration clips, **camera compensation was the largest improvement**. In the 144 camera-shake clips, raw optical flow met both tolerances on 48 clips and relative Lucas–Kanade on 136.
 
@@ -48,6 +82,8 @@ Uploads are processed per request. The service limits files to 64 MiB, 1,800 fra
 
 ## Architecture
 
+The interactive dashboard runs the Phase 1 estimator. The research scripts run the later comparisons from the same decoder and tracking primitives.
+
 ```mermaid
 flowchart LR
     A[Sample or upload] --> B[PyAV decode and frame timestamps]
@@ -63,6 +99,12 @@ flowchart LR
     I --> J[Dashboard and JSON]
     C --> K[Raw flow comparison]
     K --> J
+    B --> L[Phase 3 background tracks]
+    L --> M[Robust camera model and holdout checks]
+    M --> N[Inverse warp at target points]
+    N --> O[Signed trace and spectral scan]
+    O --> P[Stationary-control gate]
+    P --> Q[Trial tables and confidence curves]
 ```
 
 The selector uses two regularized logistic fits. Each estimates the probability of a frequency error within 0.25 Hz **and** a peak error within 20% on the synthetic distribution. It chooses the higher-scoring valid trace and abstains below 0.60. The score is a synthetic reliability estimate. Its transfer to real video is unmeasured.
@@ -103,7 +145,7 @@ The response contains the decoded sampling rate, frame times, uniform FFT grid, 
 
 ## Scope
 
-The model assumes one dominant oscillation, small image-plane translation and a stationary reference. Low texture, aliasing, perspective, rolling shutter, reference motion and multiple vibration modes can invalidate the estimate. The evidence covers synthetic images only. The project makes no structural safety or sensor equivalence claims.
+The model assumes one dominant oscillation, small image-plane translation and a stationary reference. Low texture, aliasing, perspective, rolling shutter, reference motion and multiple vibration modes can invalidate the estimate. The controlled accuracy benchmarks use synthetic images. The physical checks cover three public recordings and cannot establish field accuracy or sensor equivalence.
 
 The original YOLO weights remain available for optional first-frame object proposals. Use a separate environment for `python -m backend.detect video.mp4` with `ultralytics==8.4.265` installed. The detector is independent of the application, calibration and benchmark. It can return an empty list.
 
@@ -123,3 +165,46 @@ python -m pytest -q
 ```
 
 To rerun the final split with the frozen calibration, copy [calibration.json](results/phase2/calibration.json) into the new output directory and run only the last three commands. The [analysis protocol](docs/PHASE2_PROTOCOL.md) defines the splits, tolerances and comparisons. [Final CSV](results/phase2/final.csv), [summary JSON](results/phase2/summary.json) and [runtime CSV](results/phase2/runtime.csv) are included. The experimental backend entry point is `backend.compensation.analyze_compensation`, which takes a video, target ROI, optional static reference ROI and image axis. The Phase 1 web API continues to use its original estimator.
+
+## Phase 3 reproduction
+
+Use Python 3.14 and install `requirements-dev.txt`. The [protocol](docs/PHASE3_PROTOCOL.md) records the split seeds and criteria. All three runs generate their own H.264 clips in temporary storage. Use a fresh output directory to preserve the checked-in trials.
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python -m experiments.phase3.evaluate development --out tmp/phase3
+python -m experiments.phase3.evaluate calibration --out tmp/phase3
+python -m experiments.phase3.evaluate final --out tmp/phase3
+python -m experiments.phase3.plot --out tmp/phase3
+python -m pytest -q
+```
+
+For a reproduction with the frozen detector, copy `results/phase3/calibration.json` into `tmp/phase3/` and run the last three commands. The [summary JSON](results/phase3/summary.json) includes block intervals, per-condition results, failure categories and risk curves. The [runtime table](results/phase3/runtime.csv) contains independently timed passes.
+
+The public-data adapters use range requests and verify file sizes and CRCs on the named members. The three recordings and sensor files require about 1.3 GB of working space plus temporary analysis files. Download and evaluation use a separate output directory.
+
+```bash
+python -m experiments.phase3.download
+python -m experiments.phase3.real camelot
+python -m experiments.phase3.real shaker
+```
+
+The [data notes](docs/PHASE3_DATASETS.md) describe the independent sensor channels, camera conditions, license and limits of each comparison. Both sources are CC BY 4.0. Credit the original investigators when using the data.
+
+Build the manuscript with Tectonic from the repository root.
+
+```bash
+mkdir -p output/pdf
+tectonic --untrusted -o output/pdf paper/vibrasense.tex
+```
+
+## CPU container
+
+The Docker build uses the root requirements, sample videos, dashboard and original benchmark assets. The [Linux workflow](.github/workflows/research-tests.yml) tests the Python suite, API and container. Use a local loopback binding for the demo.
+
+```bash
+docker build -t vibrasense .
+docker run --rm -p 127.0.0.1:8000:8000 vibrasense
+```
+
+The app accepts the deployment port through `PORT`. The Phase 3 reference gate is specific to the synthetic calibration distribution. Strong background movement, restricted texture, variable frame timing and out-of-plane motion can defeat the assumptions. The physical experiments assess frequency agreement under the published recording conditions. A calibrated physical displacement comparison requires additional measurements.

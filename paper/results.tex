@@ -1,0 +1,48 @@
+\section{Synthetic results}
+\begin{table}[htbp]
+\centering\small
+\caption{Held-out performance. Errors use returned estimates on moving clips. Times are medians in milliseconds. The gated translation detector returned no estimate on any vibrating clip.}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Method & Correct & Returned & False & Hz MAE & px MAE & px RMSE & ms\\
+\midrule
+None & 36 & 126 & 48 & 3.368 & 0.655 & 0.791 & 57\\
+Translation & 61 & 122 & 35 & 2.418 & 0.541 & 0.590 & 79\\
+Weighted & 57 & 124 & 35 & 2.468 & 0.323 & 0.450 & 258\\
+Affine & 26 & 57 & 4 & 1.842 & 0.254 & 0.416 & 268\\
+Homography & 41 & 96 & 12 & 2.365 & 0.293 & 0.472 & 296\\
+Local & 46 & 125 & 33 & 2.972 & 0.440 & 0.645 & 237\\
+Adaptive & 44 & 91 & 11 & 2.074 & 0.289 & 0.440 & 361\\
+Adaptive scan & 48 & 102 & 32 & 1.985 & 0.263 & 0.404 & ---\\
+Adaptive gated & 8 & 8 & 0 & 0.001 & 0.026 & 0.047 & 364\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Geometry and failure modes}
+Manual translation had the highest joint success. The adaptive selector gained 14 successes and lost 31 relative to translation. The paired difference was $-12.6$ percentage points (95\% block interval $-27.4$ to $+1.5$, $p=0.127$). It gained three clips relative to homography and lost none ($p=0.50$). Relative to affine it gained 19 and lost one ($p=0.002$). The affine model rejected every perspective and parallax clip, including all 54 vibrating examples under those conditions.
+
+The adaptive method chose global translation on 42 clips, affine on 40 and homography on 52. It found no viable model on 61. After the legacy FFT check, it recovered nine of 27 vibrating rotation cases. Manual translation recovered zero. For translation, the respective counts were 11 and 19. Under the two-layer parallax proxy, adaptive registered five correct estimates, and it produced six false returns on 12 stationary targets. Neither a single planar warp nor a single camera shift can explain two layers moving independently.
+
+All 30 vibrating clips with a poor-texture background failed adaptive geometry. A manual reference still provided 15 correct results in this subset. In the majority-decoy condition, the independent anchor improved aggregate success relative to the unanchored ablation. Across all conditions it gained four correct estimates and lost none ($p=0.50$). The original adaptive estimate lay within 0.12 Hz of the 3.35 Hz moving background in 35 clips with decoys. This proximity is a diagnostic of possible contamination.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{geometry.png}
+\caption{Correct estimates by camera path and commanded amplitude. Each camera condition has 27 moving clips. Each amplitude has 45.}
+\end{figure}
+
+\subsection{Abstention and uncertainty}
+The ungated scan returned 102 estimates on 135 vibrating clips. It passed both criteria on 48. The calibrated detector retained eight correct estimates from three independent scenes, all with a 1.4-pixel peak. The loss in correct returns was 29.6 percentage points (95\% block interval 17.8 to 43.0 points). The detector eliminated 32 false returns across eight stationary blocks. Its observed false-block rate was zero of 12, with an exact 95\% binomial interval of zero to 26.5\%. The data leave substantial uncertainty about rare false detections.
+
+The coherence ablation made the same final success and false-return decisions. Omitting reprojection error reduced success from eight to five after recalibration. Gated homography returned four correct estimates and gated affine three. Manual translation and uncompensated motion each produced one false return and zero moving estimates with their own null calibration. The strongest stationary scores arose from coherent motion that a sinusoidal fit could explain.
+
+At 0.08 pixels, manual translation succeeded on five of 45 clips. The adaptive method returned 24 estimates, of which six succeeded. Twelve missed both tolerances, five missed amplitude alone, and one missed frequency alone. The ungated alternative scan succeeded on eight. The null gate rejected all 45. A stringent false-alarm policy therefore removed even the correct subpixel detections.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{reliability.png}
+\caption{Risk as coverage changes and observed accuracy within predicted probability bins. The curves include stationary controls and end at each method's maximum available coverage.}
+\end{figure}
+
+The adaptive confidence model had a Brier score of 0.261 and five-bin calibration error of 0.219 on 134 scored clips. The corresponding legacy LK scores were 0.577 and 0.587 on 157. At 40\% coverage, ranking by the adaptive score retained 78 clips with 51.3\% incorrect. The old LK score yielded 53.8\% incorrect at that coverage. The fixed null gate and the ranking curve answer different questions. The former gives a threshold under an assumed null distribution, while the latter assesses the ordering of estimates.
+
+The original confidence-gated LK succeeded on 57 moving clips and the hybrid on 56. All nine selected phase-correlation candidates failed the joint criterion. Median isolated processing time was 117 ms for LK and 120 ms for the hybrid. These ten timings give a small descriptive comparison on one CPU. The full adaptive geometry pass took about 361 ms for a three-second video.

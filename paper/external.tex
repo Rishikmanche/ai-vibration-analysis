@@ -1,0 +1,28 @@
+\section{External recordings}
+We selected the first two Y-direction impact tests from the CAMELOT laboratory benchmark \citep{camelot,dragonetti2025}. A Canon EOS 1100D recorded the unbraced frame and the frame with its first diagonal brace at 25 frames/s. The accompanying 200 Hz acquisition provides six Y-axis acceleration channels and a hammer signal. We locate the hammer peak in the sensor data and the impact in the video. The measurement uses the in-band maximum of pooled, detrended, windowed acceleration spectra over ten seconds after the impact. We compare the video peak over a corresponding decay interval using the original pixels. Both recordings have a sensor and camera clock, with post-acquisition alignment. Voltage channels suffice for the frequency comparison. Camera geometry and sensor sensitivity would be required for an independent displacement amplitude test.
+
+We used the same upper-left joint and window reference in both videos, with 250 frames from 4.84 to 14.80 s. The hammer peaks occurred at 5.05 and 5.03 s on the acquisition clock. Table~\ref{tab:impact} gives the frequencies. Both raw and reference-subtracted LK tracked the dominant line closely. The original hybrid accepted LK twice. Phase correlation rejected the second video for insufficient periodic motion. The affine fits failed consensus in both videos. Homography failed the spectral check in the first video and consensus in the second.
+
+\begin{table}[htbp]\centering\small
+\caption{Peak frequencies in Hz. A dash denotes an abstention. The adaptive scan lists candidates before applying the synthetic gate. Both video windows have a nominal Fourier spacing of 0.1 Hz. Extra digits document the numerical estimates.}
+\label{tab:impact}
+\begin{tabular}{lrr}\toprule
+Source or estimator & Unbraced & B10 brace\\\midrule
+Pooled accelerometer power & 3.0125 & 3.8750\\
+Raw LK & 2.9961 & 3.8761\\
+Reference-subtracted LK & 2.9969 & 3.8776\\
+Reference-subtracted phase correlation & 3.0009 & ---\\
+Phase 3 manual translation & 2.9952 & 3.8777\\
+Phase 3 weighted translation & 2.9947 & 3.8769\\
+Adaptive geometry, legacy FFT & 2.9879 & ---\\
+Adaptive scan & 2.9969 & 3.8739\\
+Adaptive scan with null gate & --- & ---\\\bottomrule
+\end{tabular}
+\end{table}
+
+The selector chose global translation twice. The legacy FFT rejected the braced recording because its largest peak fell outside the usable band. The alternative band-limited scan recovered a candidate within 0.002 Hz of the sensor line. The two candidate amplitudes were 0.099 and 0.070 pixels. Both had a synthetic null rank of 0.92 and failed the gate. The decay of an impulse response can reduce the agreement between halves of a record. These two cases illustrate poor transfer of the threshold to damped motion. They provide no estimate of its physical false-alarm rate.
+
+\subsection{Out-of-plane shaker diagnostic}
+A frontal recording from Zhang et al.\ \citep{zhang} contains a 1 kHz position channel recorded in millimetres. The original estimator rejected the 2,596-frame video at its 1,800-frame limit. Intervals varied from 47.2 to 64.8 ms, also exceeding the timing tolerance. The motion is along the optical axis and below the adaptive scan's frequency band.
+
+For a separate diagnostic, let $X_i$ and $U_{it}$ be the first-frame and current checkerboard corners, each centered on the mean of the valid subset. We estimate fractional scale change as $\sum_i X_i^\top U_{it}/\sum_i\|X_i\|^2-1$. A Lomb--Scargle scan \citep{lomb1976,scargle1982} at the actual timestamps gave 0.0495 Hz on all 2,596 frames. The 79.28 s position log gave 0.05045 Hz. The 130 s image sequence and shorter log cover different time spans. The comparison is limited to frequency, with no phase alignment or physical scale conversion.

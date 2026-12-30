@@ -1,0 +1,14 @@
+**
+!requirements.txt
+!backend/
+!backend/*.py
+!backend/calibration.json
+!frontend/
+!frontend/**
+!results/
+!results/summary.json
+!results/trials.csv
+!results/robustness.png
+**/.env
+**/*.env
+**/__pycache__
