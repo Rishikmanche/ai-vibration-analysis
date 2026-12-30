@@ -81,3 +81,38 @@ def test_encoded_rotation_at_target(tmp_path):
         assert result["diagnostics"][method]["validation_error_px"] < .25
     assert result["diagnostics"]["adaptive"]["anchor_error_px"] < .3
     assert result["traces_px"]["adaptive"][0] == 0.
+
+
+def test_frozen_summary_and_null_gate():
+    import csv
+    import json
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "results" / "phase3"
+    summary = json.loads((path / "summary.json").read_text())
+    model = json.loads((path / "calibration.json").read_text())["adaptive_gated"]
+    with (path / "final.csv").open(newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    assert len(rows) == 195 * len(summary["methods"])
+    for method, counts in summary["methods"].items():
+        trials = [row for row in rows if row["method"] == method]
+        assert len({r["clip"] for r in trials}) == 195
+        assert sum(r["success"] == "True" for r in trials) == counts["successes"]
+        assert sum(r["accepted"] == "True" and float(r["amplitude_px"]) == 0 for r in trials) == counts["false_detections"]
+    for trial in rows:
+        if trial["method"] != "adaptive_gated" or not trial["statistic"]:
+            continue
+        p = null_rank_p(float(trial["statistic"]), model["null_maxima"])
+        assert (p <= model["alpha"]) == (trial["accepted"] == "True")
+
+
+def test_sensor_frequency_uses_hammer_window_and_y_axis():
+    from experiments.phase3.real import sensor_frequency
+
+    t = np.arange(3000) / 200
+    samples = np.zeros((len(t), 14))
+    samples[:, 0] = t
+    samples[500, -1] = 1
+    samples[:, 1:12:2] = np.sin(2*np.pi*7*t)[:, None]
+    samples[500:, 2:13:2] = np.sin(2*np.pi*3.5*t[500:])[:, None]
+    assert sensor_frequency(samples) == pytest.approx((2.5, 3.5))
